@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "955883053315",
+    "project_id": "little-monsters-877c0",
+    "storage_bucket": "little-monsters-877c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:955883053315:android:5a561cc54c86a98f630936",
+        "android_client_info": {
+          "package_name": "com.example.little_monsters"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbDWJH8KBgLnWKgXsFCj5Eo7lctiQDGoM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
