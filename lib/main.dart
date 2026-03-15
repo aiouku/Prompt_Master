@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme.dart';
 import 'screens/top_screen.dart';
 
 void main() {
@@ -11,11 +12,9 @@ class LittleMonstersApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Little Monsters',
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        useMaterial3: true,
-      ),
+      title: 'プロンプトマスター',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
       home: const TopScreen(),
     );
   }
