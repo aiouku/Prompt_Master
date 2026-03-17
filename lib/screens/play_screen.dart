@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import 'result_screen.dart';
+import 'final_result_screen.dart';
 
 class PlayScreen extends StatefulWidget {
   final int level;
+  final int attempt;
+  final String? firstPrompt;
+  final int? firstScore;
 
-  const PlayScreen({super.key, required this.level});
+  const PlayScreen({
+    super.key,
+    required this.level,
+    this.attempt = 1,
+    this.firstPrompt,
+    this.firstScore,
+  });
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -18,6 +29,7 @@ class _PlayScreenState extends State<PlayScreen> {
   final int _maxHints = 3;
   bool _showHint = false;
   bool _hasSubmitted = false;
+  int _currentScore = 0; // 追加: 現在のスコアを保持
 
   // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
   final List<String> _hintTexts = [
@@ -96,9 +108,15 @@ class _PlayScreenState extends State<PlayScreen> {
           const SizedBox(height: 16),
           // ── メインコンテンツ（プレビュー2分割） ──
           Expanded(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _buildMainContent(),
+              child: Column(
+                children: [
+                  _buildMainContent(),
+                  if (_hasSubmitted) _buildSubmitResultArea(),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -161,8 +179,7 @@ class _PlayScreenState extends State<PlayScreen> {
   Widget _buildMainContent() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 幅が狭い場合は縦並び、広い場合は横並び
-        final isWide = constraints.maxWidth > 500;
+        final isWide = constraints.maxWidth > 600;
         final children = [
           // 左: 目標プロダクトプレビュー
           _buildPreviewPanel(
@@ -182,23 +199,24 @@ class _PlayScreenState extends State<PlayScreen> {
         ];
 
         if (isWide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: children[0]),
-              children[1], // SizedBox
-              Expanded(child: children[2]),
-            ],
-          );
-        } else {
-          return SingleChildScrollView(
-            child: Column(
+          return SizedBox(
+            height: 360, // 横並びの時は高さを固定
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                children[0],
+                Expanded(child: children[0]),
                 children[1], // SizedBox
-                children[2],
+                Expanded(child: children[2]),
               ],
             ),
+          );
+        } else {
+          return Column(
+            children: [
+              SizedBox(height: 300, child: children[0]),
+              children[1], // SizedBox
+              SizedBox(height: 300, child: children[2]),
+            ],
           );
         }
       },
@@ -287,10 +305,10 @@ class _PlayScreenState extends State<PlayScreen> {
       padding: const EdgeInsets.all(16),
       child: Center(
         child: _hasSubmitted
-            ? Column(
+            ? const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '生成されたプロダクトを表示',
                     style: TextStyle(
                       fontSize: 13,
@@ -322,6 +340,101 @@ class _PlayScreenState extends State<PlayScreen> {
                 ],
               ),
       ),
+    );
+  }
+
+  // ── 送信後スコア表示・ボタンエリア ──
+  Widget _buildSubmitResultArea() {
+    return Column(
+      children: [
+        const SizedBox(height: 32),
+        // スコア表示
+        Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 400),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceWhite,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppTheme.levelEasy.withValues(alpha: 0.2),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.levelEasy.withValues(alpha: 0.1),
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              const Text(
+                '一致スコア',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.levelEasy,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$_currentScore',
+                style: const TextStyle(
+                  fontSize: 64,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.levelEasy,
+                  letterSpacing: -1,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    if (widget.attempt == 1) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ResultScreen(
+                            level: widget.level,
+                            prompt: _promptController.text,
+                            attempt: widget.attempt,
+                          ),
+                        ),
+                      );
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FinalResultScreen(
+                            level: widget.level,
+                            firstPrompt: widget.firstPrompt ?? '',
+                            secondPrompt: _promptController.text,
+                            firstScore: widget.firstScore ?? 0,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.feedback_outlined),
+                  label: const Text('フィードバックを見る'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.levelEasy,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -400,6 +513,9 @@ class _PlayScreenState extends State<PlayScreen> {
             Expanded(
               child: TextField(
                 controller: _promptController,
+                enabled: !_hasSubmitted,
+                maxLines: 2, // 2行分表示
+                minLines: 1, // 最低1行
                 decoration: InputDecoration(
                   hintText: 'プロンプトを入力...',
                   hintStyle: const TextStyle(color: AppTheme.textLight),
@@ -430,12 +546,15 @@ class _PlayScreenState extends State<PlayScreen> {
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppTheme.primaryPurple, AppTheme.primaryPurpleLight],
+                  colors: _hasSubmitted
+                      ? [Colors.grey, Colors.grey.shade400]
+                      : [AppTheme.primaryPurple, AppTheme.primaryPurpleLight],
                 ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.primaryPurple.withValues(alpha: 0.3),
+                    color: (_hasSubmitted ? Colors.grey : AppTheme.primaryPurple)
+                        .withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -443,8 +562,15 @@ class _PlayScreenState extends State<PlayScreen> {
               ),
               child: IconButton(
                 onPressed: () {
-                  setState(() => _hasSubmitted = true);
-                  // TODO: プロンプト送信処理
+                  final promptText = _promptController.text;
+                  if (promptText.isEmpty || _hasSubmitted) return;
+
+                  setState(() {
+                    _hasSubmitted = true;
+                    // 仮のスコア計算ロジック（実際はGemini等で行う）
+                    _currentScore = 70 + (promptText.length % 30);
+                    if (_currentScore > 100) _currentScore = 95;
+                  });
                 },
                 icon: const Icon(Icons.send_rounded, color: Colors.white),
               ),

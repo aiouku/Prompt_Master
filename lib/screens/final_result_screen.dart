@@ -1,0 +1,449 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import '../theme.dart';
+
+class FinalResultScreen extends StatefulWidget {
+  final int level;
+  final String firstPrompt;
+  final String secondPrompt;
+  final int firstScore;
+
+  const FinalResultScreen({
+    super.key,
+    required this.level,
+    required this.firstPrompt,
+    required this.secondPrompt,
+    required this.firstScore,
+  });
+
+  @override
+  State<FinalResultScreen> createState() => _FinalResultScreenState();
+}
+
+class _FinalResultScreenState extends State<FinalResultScreen>
+    with TickerProviderStateMixin {
+  late AnimationController _scoreAnimController;
+  late Animation<double> _score1Animation;
+  late Animation<double> _score2Animation;
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  // ── ダミーデータ（後でGemini APIに置き換え） ──
+  late final int _firstScore;
+  final int _secondScore = 88;
+  final String _finalFeedback =
+      '2回目の挑戦で大きく改善されました！プロンプトに具体的な指示を追加したことで、より目標に近いプロダクトが生成されました。この調子でプロンプトの精度を上げていきましょう！';
+
+  @override
+  void initState() {
+    super.initState();
+    _firstScore = widget.firstScore;
+
+    _scoreAnimController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+    _score1Animation =
+        Tween<double>(begin: 0, end: _firstScore.toDouble()).animate(
+      CurvedAnimation(
+        parent: _scoreAnimController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
+      ),
+    );
+    _score2Animation =
+        Tween<double>(begin: 0, end: _secondScore.toDouble()).animate(
+      CurvedAnimation(
+        parent: _scoreAnimController,
+        curve: const Interval(0.4, 1.0, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    );
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) _scoreAnimController.forward();
+    });
+    Future.delayed(const Duration(milliseconds: 1200), () {
+      if (mounted) _fadeController.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scoreAnimController.dispose();
+    _fadeController.dispose();
+    super.dispose();
+  }
+
+  Color _colorForScore(int score) {
+    if (score >= 80) return AppTheme.levelEasy;
+    if (score >= 50) return AppTheme.levelNormal;
+    return AppTheme.levelHard;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('最終結果'),
+        automaticallyImplyLeading: false,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            // ── スコア比較 ──
+            _buildScoreComparison(),
+            const SizedBox(height: 28),
+            // ── 改善度表示 ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildImprovementBanner(),
+            ),
+            const SizedBox(height: 20),
+            // ── 総合フィードバック ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildFinalFeedbackCard(),
+            ),
+            const SizedBox(height: 16),
+            // ── プロンプト比較 ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildPromptComparison(),
+            ),
+            const SizedBox(height: 32),
+            // ── ホームに戻るボタン ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildHomeButton(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── スコア比較: 2つのゲージを横並び ──
+  Widget _buildScoreComparison() {
+    return AnimatedBuilder(
+      animation: _scoreAnimController,
+      builder: (context, child) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _buildMiniGauge(
+              label: '1回目',
+              value: _score1Animation.value,
+              maxValue: 100,
+              color: _colorForScore(_firstScore),
+            ),
+            // 矢印
+            Column(
+              children: [
+                Icon(Icons.arrow_forward_rounded,
+                    size: 28, color: AppTheme.primaryPurple),
+                const SizedBox(height: 4),
+                Text(
+                  _secondScore >= _firstScore ? 'UP!' : 'DOWN',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: _secondScore >= _firstScore
+                        ? AppTheme.levelEasy
+                        : AppTheme.levelHard,
+                  ),
+                ),
+              ],
+            ),
+            _buildMiniGauge(
+              label: '2回目',
+              value: _score2Animation.value,
+              maxValue: 100,
+              color: _colorForScore(_secondScore),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildMiniGauge({
+    required String label,
+    required double value,
+    required double maxValue,
+    required Color color,
+  }) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textMedium,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: 120,
+          height: 120,
+          child: CustomPaint(
+            painter: _ScoreGaugePainter(
+              score: value / maxValue,
+              color: color,
+            ),
+            child: Center(
+              child: Text(
+                '${value.toInt()}',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── 改善度バナー ──
+  Widget _buildImprovementBanner() {
+    final diff = _secondScore - _firstScore;
+    final isImproved = diff > 0;
+    final color = isImproved ? AppTheme.levelEasy : AppTheme.levelHard;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            color.withValues(alpha: 0.1),
+            color.withValues(alpha: 0.04),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isImproved
+                ? Icons.trending_up_rounded
+                : Icons.trending_down_rounded,
+            size: 24,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Text(
+            isImproved ? '+$diff ポイント改善！' : '$diff ポイント',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 総合フィードバックカード ──
+  Widget _buildFinalFeedbackCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWhite,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.emoji_events_outlined,
+                  size: 22, color: AppTheme.rankingColor),
+              const SizedBox(width: 8),
+              const Text(
+                '総合フィードバック',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _finalFeedback,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.textMedium,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── プロンプト比較 ──
+  Widget _buildPromptComparison() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryPurple.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border:
+            Border.all(color: AppTheme.primaryPurple.withValues(alpha: 0.12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.compare_arrows,
+                  size: 18, color: AppTheme.primaryPurple),
+              const SizedBox(width: 8),
+              Text(
+                'プロンプトの変化',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryPurple,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildPromptRow('1回目', widget.firstPrompt),
+          const Divider(height: 20),
+          _buildPromptRow('2回目', widget.secondPrompt),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPromptRow(String label, String prompt) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textLight,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          prompt,
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppTheme.textDark,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── ホームに戻るボタン ──
+  Widget _buildHomeButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          // TopScreenまで全画面をpop
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        },
+        icon: const Icon(Icons.home_rounded),
+        label: const Text(
+          'ホームに戻る',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.primaryPurple,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shadowColor: AppTheme.primaryPurple.withValues(alpha: 0.3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── スコアゲージの描画 ──
+class _ScoreGaugePainter extends CustomPainter {
+  final double score;
+  final Color color;
+
+  _ScoreGaugePainter({required this.score, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 10;
+    const strokeWidth = 10.0;
+
+    final bgPaint = Paint()
+      ..color = Colors.grey.shade200
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi / 2,
+      2 * pi,
+      false,
+      bgPaint,
+    );
+
+    final scorePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi / 2,
+      2 * pi * score,
+      false,
+      scorePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScoreGaugePainter oldDelegate) {
+    return oldDelegate.score != score || oldDelegate.color != color;
+  }
+}

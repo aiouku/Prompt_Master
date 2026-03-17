@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'level_select_screen.dart';
+import 'rules_screen.dart';
 
 class TopScreen extends StatelessWidget {
   const TopScreen({super.key});
@@ -98,7 +99,12 @@ class TopScreen extends StatelessWidget {
                           label: 'ルール',
                           color: AppTheme.ruleColor,
                           onTap: () {
-                            // TODO: ルール画面へ
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const RulesScreen(),
+                              ),
+                            );
                           },
                         ),
                       ],
