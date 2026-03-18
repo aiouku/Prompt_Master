@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 import '../theme.dart';
 
 class PlayScreen extends StatefulWidget {
@@ -18,6 +20,8 @@ class _PlayScreenState extends State<PlayScreen> {
   final int _maxHints = 3;
   bool _showHint = false;
   bool _hasSubmitted = false;
+  bool _isLoading = false;
+  String _geminiResponse = '';
 
   // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
   final List<String> _hintTexts = [
@@ -286,20 +290,19 @@ class _PlayScreenState extends State<PlayScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       child: Center(
-        child: _hasSubmitted
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    '生成されたプロダクトを表示',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textMedium,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _hasSubmitted
+            ? SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  _geminiResponse,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                    height: 1.5,
                   ),
-                ],
+                ),
               )
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -442,10 +445,7 @@ class _PlayScreenState extends State<PlayScreen> {
                 ],
               ),
               child: IconButton(
-                onPressed: () {
-                  setState(() => _hasSubmitted = true);
-                  // TODO: プロンプト送信処理
-                },
+                onPressed: _isLoading ? null : _submitPrompt,
                 icon: const Icon(Icons.send_rounded, color: Colors.white),
               ),
             ),
@@ -516,6 +516,35 @@ class _PlayScreenState extends State<PlayScreen> {
         ),
       ),
     );
+  }
+
+  // ── Gemini送信処理 ──
+  Future<void> _submitPrompt() async {
+    final prompt = _promptController.text.trim();
+    if (prompt.isEmpty) return;
+
+    setState(() {
+      _isLoading = true;
+      _hasSubmitted = true;
+      _geminiResponse = '';
+    });
+
+    try {
+      final model = GenerativeModel(
+        model: 'gemini-2.5-flash',
+        apiKey: dotenv.env['GEMINI_API_KEY']!,
+      );
+      final result = await model.generateContent([Content.text(prompt)]);
+      setState(() {
+        _geminiResponse = result.text ?? '(レスポンスなし)';
+      });
+    } catch (e) {
+      setState(() {
+        _geminiResponse = 'エラー: $e';
+      });
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   // ── 退出確認ダイアログ ──
