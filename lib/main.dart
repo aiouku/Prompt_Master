@@ -2,26 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'firebase_options.dart';
-import 'gemini_screen.dart';
+import 'theme.dart';
+import 'screens/top_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
+  runApp(const LittleMonstersApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class LittleMonstersApp extends StatelessWidget {
+  const LittleMonstersApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Little Monsters',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const GeminiScreen(),
+      title: 'プロンプトマスター',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      home: const TopScreen(),
     );
   }
 }
