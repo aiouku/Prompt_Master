@@ -651,7 +651,7 @@ class _PlayScreenState extends State<PlayScreen> {
     try {
       final model = GenerativeModel(
         model: 'gemini-2.5-flash',
-        apiKey: dotenv.env['GEMINI_API_KEY']!,
+        apiKey: dotenv.env['GEMINI_API_KEY'] ?? '',
       );
       final result = await model.generateContent([Content.text(prompt)]);
       setState(() {

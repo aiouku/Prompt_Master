@@ -26,7 +26,7 @@ class _GeminiScreenState extends State<GeminiScreen> {
     try {
       final model = GenerativeModel(
         model: 'gemini-2.5-flash',
-        apiKey: dotenv.env['GEMINI_API_KEY']!,
+        apiKey: dotenv.env['GEMINI_API_KEY'] ?? '',
       );
       final content = [Content.text(prompt)];
       final result = await model.generateContent(content);
