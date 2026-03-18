@@ -33,7 +33,7 @@ class _PlayScreenState extends State<PlayScreen> {
   bool _hasSubmitted = false;
   bool _isLoading = false;
   String _geminiResponse = '';
-  int _currentScore = 0;
+  final int _currentScore = 0;
 
   // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
   final List<String> _hintTexts = [
