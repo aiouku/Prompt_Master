@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'result_screen.dart';
@@ -34,6 +35,8 @@ class _PlayScreenState extends State<PlayScreen> {
   bool _isLoading = false; // 追加
   int _currentScore = 0; // 追加: 現在のスコアを保持
   final GeminiService _geminiService = GeminiService(); // 追加
+  double _progressPercent = 0.0;
+  Timer? _progressTimer;
 
   // ── HTMLコンテンツ（サンプル） ──
   late String _targetHtml;
@@ -554,8 +557,34 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
+  void _startProgressTimer() {
+    _progressPercent = 0.0;
+    _progressTimer?.cancel();
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
+      setState(() {
+        if (_progressPercent < 70) {
+          _progressPercent += 3.0;
+        } else if (_progressPercent < 90) {
+          _progressPercent += 1.0;
+        } else if (_progressPercent < 95) {
+          _progressPercent += 0.3;
+        }
+        // 95%で停止して完了を待つ
+      });
+    });
+  }
+
+  void _stopProgressTimer() {
+    _progressTimer?.cancel();
+    _progressTimer = null;
+    setState(() {
+      _progressPercent = 100.0;
+    });
+  }
+
   @override
   void dispose() {
+    _progressTimer?.cancel();
     _promptController.dispose();
     super.dispose();
   }
@@ -798,15 +827,15 @@ class _PlayScreenState extends State<PlayScreen> {
   // ── 生成プロダクトプレビュー ──
   Widget _buildGeneratedPreview() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(color: AppTheme.primaryPurple),
-            SizedBox(height: 16),
+            const CircularProgressIndicator(color: AppTheme.primaryPurple),
+            const SizedBox(height: 16),
             Text(
-              'Geminiが生成中...',
-              style: TextStyle(fontSize: 13, color: AppTheme.textMedium),
+              'Geminiが生成中... ${_progressPercent.toInt()}%',
+              style: const TextStyle(fontSize: 13, color: AppTheme.textMedium),
             ),
           ],
         ),
@@ -1073,10 +1102,12 @@ class _PlayScreenState extends State<PlayScreen> {
                   setState(() {
                     _isLoading = true;
                   });
+                  _startProgressTimer();
 
                   try {
                     final generatedHtml = await _geminiService.generateHtml(promptText);
-                    
+
+                    _stopProgressTimer();
                     setState(() {
                       _hasSubmitted = true;
                       _isLoading = false;
@@ -1086,8 +1117,10 @@ class _PlayScreenState extends State<PlayScreen> {
                       if (_currentScore > 100) _currentScore = 95;
                     });
                   } catch (e) {
+                    _stopProgressTimer();
                     setState(() {
                       _isLoading = false;
+                      _progressPercent = 0.0;
                     });
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(

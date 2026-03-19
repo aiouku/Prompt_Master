@@ -9,9 +9,9 @@ class GeminiService {
     if (apiKey == null || apiKey.isEmpty) {
       throw Exception('GEMINI_API_KEY not found or empty in .env');
     }
-    
+
     _model = GenerativeModel(
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.5-flash',
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。
@@ -31,7 +31,7 @@ class GeminiService {
         temperature: 0.7,
         topP: 0.8,
         topK: 40,
-        maxOutputTokens: 4096, // 2048から増やして複雑なコードに対応
+        maxOutputTokens: 8192, // 複雑な1ファイルHTMLに十分な余裕を持たせる
       ),
     );
   }
@@ -43,14 +43,25 @@ class GeminiService {
       ]);
 
       String result = response.text ?? '';
-      
+
       if (result.isEmpty) {
         throw Exception('Geminiからのレスポンスが空です。安全フィルターによってブロックされた可能性があります。');
       }
 
       // マークダウン装飾の除去をより確実に
       result = _cleanMarkdown(result);
-      
+
+      // HTMLの基本バリデーション
+      final lowerResult = result.toLowerCase();
+      if (!lowerResult.contains('<!doctype html') && !lowerResult.contains('<html')) {
+        throw Exception('有効なHTMLが生成されませんでした。もう一度お試しください。');
+      }
+
+      // 切断検知（デバッグ用）
+      if (!lowerResult.contains('</html>')) {
+        print('Warning: 生成されたHTMLが</html>で終わっていません。トークン制限で切断された可能性があります。');
+      }
+
       return result;
     } catch (e) {
       rethrow; // play_screen.dart側でキャッチして表示させる
@@ -59,7 +70,7 @@ class GeminiService {
 
   String _cleanMarkdown(String text) {
     String cleaned = text.trim();
-    
+
     // ```html ... ``` の除去
     if (cleaned.contains('```html')) {
       final startIndex = cleaned.indexOf('```html') + '```html'.length;
@@ -69,7 +80,7 @@ class GeminiService {
       } else {
         cleaned = cleaned.substring(startIndex);
       }
-    } 
+    }
     // ``` ... ``` の除去
     else if (cleaned.contains('```')) {
       final startIndex = cleaned.indexOf('```') + '```'.length;
@@ -80,7 +91,7 @@ class GeminiService {
         cleaned = cleaned.substring(startIndex);
       }
     }
-    
+
     return cleaned.trim();
   }
 }
