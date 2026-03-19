@@ -16,22 +16,45 @@ class HtmlPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      // コンテンツが変わった時、ユニークなIDがないと再読み込みされないためハッシュを使用
-      final uniqueId = '${viewId}_${htmlContent.hashCode}';
-      
-      // ignore: undefined_prefixed_name
-      ui.platformViewRegistry.registerViewFactory(uniqueId, (int viewId) {
-        final iframe = html.IFrameElement()
-          ..srcdoc = htmlContent
-          ..style.border = 'none'
-          ..style.width = '100%'
-          ..style.height = '100%';
-        return iframe;
-      });
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final double width = constraints.maxWidth;
+          final double height = constraints.maxHeight;
+          
+          if (width <= 0 || height <= 0) return const SizedBox.shrink();
 
-      return HtmlElementView(
-        key: ValueKey(uniqueId),
-        viewType: uniqueId,
+          // 基準となる幅（500px）と高さ（600px）をベースにスケールを計算
+          // 幅だけでなく高さも考慮することで、画面が大きくなってもコンテンツが拡大されすぎないようにする
+          const double baseWidth = 500.0;
+          const double baseHeight = 600.0;
+          final double scale = [
+            width / baseWidth,
+            height / baseHeight,
+          ].reduce((a, b) => a < b ? a : b);
+          
+          // コンテンツ、ID、サイズが変わった時に再読み込みされるようにハッシュを含める
+          final uniqueId = '${viewId}_${htmlContent.hashCode}_${width.toInt()}_${height.toInt()}';
+          
+          // ignore: undefined_prefixed_name
+          ui.platformViewRegistry.registerViewFactory(uniqueId, (int viewId) {
+            final iframe = html.IFrameElement()
+              ..srcdoc = htmlContent
+              ..style.border = 'none'
+              // 描画領域をスケールに合わせて仮想的に拡張し、
+              // scaleで実際の表示サイズに収めることで、表示範囲を維持する
+              ..style.width = '${(width / scale).toInt()}px'
+              ..style.height = '${(height / scale).toInt()}px'
+              ..style.transform = 'scale($scale)'
+              ..style.transformOrigin = '0 0'
+              ..style.overflow = 'hidden';
+            return iframe;
+          });
+
+          return HtmlElementView(
+            key: ValueKey(uniqueId),
+            viewType: uniqueId,
+          );
+        },
       );
     }
     

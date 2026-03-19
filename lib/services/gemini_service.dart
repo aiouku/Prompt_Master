@@ -6,8 +6,8 @@ class GeminiService {
 
   GeminiService() {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
-    if (apiKey == null) {
-      throw Exception('GEMINI_API_KEY not found in .env');
+    if (apiKey == null || apiKey.isEmpty) {
+      throw Exception('GEMINI_API_KEY not found or empty in .env');
     }
     
     _model = GenerativeModel(
@@ -15,39 +15,72 @@ class GeminiService {
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。
-ユーザーのプロンプトに従って、HTML、CSS、Javascriptを組み合わせたコードを1つのHTMLファイル形式で生成してください。
+ユーザーの指示（プロンプト）に従って、美しくモダンなウェブサイトやコンポーネントを生成してください。
 
-【制約事項】
-- 出力は必ず `<!DOCTYPE html>` から始まる完全なHTML構造にしてください。
-- CSSは `<style>` タグ内に、Javascriptは `<script>` タグ内に記述してください。
-- Markdownのバックティック（```html ... ```）などの装飾は一切含めず、純粋なコードのみを出力してください。
-- デザインはモダンで美しく、レスポンシブなものを心がけてください。
-- 日本語の指示には日本語で対応してください。
+【出力形式】
+- 必ず、HTML、CSS、JavaScriptをすべて含んだ1つのHTMLファイル形式で出力してください。
+- 外部ファイルへのリンクは避け、可能な限り1つのHTML内に埋め込んでください（CDNを使用したライブラリの読み込みは可）。
+- 出力は純粋なHTMLコードのみとし、Markdownの装飾（```html ... ```など）や解説文は一切含めないでください。
+- 必ず `<!DOCTYPE html>` から開始してください。
+
+【デザイン要件】
+- モダンでレスポンシブなデザインにしてください。
+- 必要に応じて、Google FontsやFont AwesomeなどのCDNを利用しても構いません。
 '''),
       generationConfig: GenerationConfig(
         temperature: 0.7,
         topP: 0.8,
         topK: 40,
-        maxOutputTokens: 2048,
-        responseMimeType: 'text/plain',
+        maxOutputTokens: 4096, // 2048から増やして複雑なコードに対応
       ),
     );
   }
 
   Future<String> generateHtml(String prompt) async {
-    final response = await _model.generateContent([
-      Content.text(prompt),
-    ]);
+    try {
+      final response = await _model.generateContent([
+        Content.text(prompt),
+      ]);
 
-    String result = response.text ?? '';
+      String result = response.text ?? '';
+      
+      if (result.isEmpty) {
+        throw Exception('Geminiからのレスポンスが空です。安全フィルターによってブロックされた可能性があります。');
+      }
+
+      // マークダウン装飾の除去をより確実に
+      result = _cleanMarkdown(result);
+      
+      return result;
+    } catch (e) {
+      rethrow; // play_screen.dart側でキャッチして表示させる
+    }
+  }
+
+  String _cleanMarkdown(String text) {
+    String cleaned = text.trim();
     
-    // バックティックが含まれている場合の保険のクリーンアップ
-    if (result.contains('```html')) {
-      result = result.split('```html')[1].split('```')[0];
-    } else if (result.contains('```')) {
-      result = result.split('```')[1].split('```')[0];
+    // ```html ... ``` の除去
+    if (cleaned.contains('```html')) {
+      final startIndex = cleaned.indexOf('```html') + '```html'.length;
+      final endIndex = cleaned.lastIndexOf('```');
+      if (endIndex > startIndex) {
+        cleaned = cleaned.substring(startIndex, endIndex);
+      } else {
+        cleaned = cleaned.substring(startIndex);
+      }
+    } 
+    // ``` ... ``` の除去
+    else if (cleaned.contains('```')) {
+      final startIndex = cleaned.indexOf('```') + '```'.length;
+      final endIndex = cleaned.lastIndexOf('```');
+      if (endIndex > startIndex) {
+        cleaned = cleaned.substring(startIndex, endIndex);
+      } else {
+        cleaned = cleaned.substring(startIndex);
+      }
     }
     
-    return result.trim();
+    return cleaned.trim();
   }
 }

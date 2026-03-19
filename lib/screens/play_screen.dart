@@ -98,64 +98,6 @@ class _PlayScreenState extends State<PlayScreen> {
         z-index: 1;
       }
 
-      /* === 鳥居 === */
-      .torii {
-        position: relative;
-        width: 260px;
-        height: 100px;
-        margin: 0 auto 10px;
-      }
-
-      .torii-top {
-        position: absolute;
-        top: 0;
-        left: -10px;
-        right: -10px;
-        height: 14px;
-        background: #b91c1c;
-        border-radius: 4px 4px 0 0;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      }
-
-      .torii-top::before {
-        content: "";
-        position: absolute;
-        top: -8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 60px;
-        height: 10px;
-        background: #b91c1c;
-        border-radius: 50% 50% 0 0;
-      }
-
-      .torii-beam {
-        position: absolute;
-        top: 24px;
-        left: 10px;
-        right: 10px;
-        height: 10px;
-        background: #991b1b;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-      }
-
-      .torii-pillars {
-        position: absolute;
-        top: 14px;
-        left: 30px;
-        right: 30px;
-        height: 86px;
-        display: flex;
-        justify-content: space-between;
-      }
-
-      .torii-pillar {
-        width: 14px;
-        height: 100%;
-        background: linear-gradient(to right, #b91c1c, #dc2626, #b91c1c);
-        border-radius: 0 0 3px 3px;
-      }
-
       /* === タイトル === */
       h1 {
         font-size: 2.2rem;
@@ -464,16 +406,6 @@ class _PlayScreenState extends State<PlayScreen> {
   </head>
   <body>
     <div class="container">
-      <!-- 鳥居 -->
-      <div class="torii">
-        <div class="torii-top"></div>
-        <div class="torii-beam"></div>
-        <div class="torii-pillars">
-          <div class="torii-pillar"></div>
-          <div class="torii-pillar"></div>
-        </div>
-      </div>
-
       <h1>おみくじ</h1>
 
       <!-- おみくじ筒 -->
@@ -757,23 +689,41 @@ class _PlayScreenState extends State<PlayScreen> {
         ];
 
         if (isWide) {
-          return SizedBox(
-            height: 360, // 横並びの時は高さを固定
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: children[0]),
-                children[1], // SizedBox
-                Expanded(child: children[2]),
-              ],
+          return Center(
+            child: SizedBox(
+              height: 600, // 横並びの時は高さを固定
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 500 / 600,
+                      child: children[0],
+                    ),
+                  ),
+                  children[1], // SizedBox
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 500 / 600,
+                      child: children[2],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         } else {
           return Column(
             children: [
-              SizedBox(height: 300, child: children[0]),
+              AspectRatio(
+                aspectRatio: 500 / 550,
+                child: children[0],
+              ),
               children[1], // SizedBox
-              SizedBox(height: 300, child: children[2]),
+              AspectRatio(
+                aspectRatio: 500 / 550,
+                child: children[2],
+              ),
             ],
           );
         }
@@ -826,7 +776,12 @@ class _PlayScreenState extends State<PlayScreen> {
             ),
           ),
           // パネルコンテンツ
-          Expanded(child: child),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+              child: child,
+            ),
+          ),
         ],
       ),
     );
