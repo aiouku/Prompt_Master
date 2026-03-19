@@ -47,7 +47,376 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 
   String _getSampleHtml(int level) {
-    // レベルに応じたサンプルHTML
+    if (level == 3) {
+      return '''
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神経衰弱ゲーム</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --bg-color: #f0f8ff;
+            --card-bg: #fff;
+            --card-back: #2196F3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* --- ボタンのスタイルを立体的に修正 --- */
+        button {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--primary-dark);
+            transition: all 0.1s ease;
+            margin-bottom: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 var(--primary-dark);
+        }
+
+        /* ボタンが無効化（ゲーム中）の時のスタイル */
+        button:disabled {
+            background-color: #ccc;
+            color: #888;
+            cursor: not-allowed;
+            /* 押された状態のまま固定する */
+            transform: translateY(5px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .board-container {
+            position: relative;
+            padding: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            grid-gap: 15px;
+            perspective: 1000px;
+            pointer-events: none;
+        }
+
+        .card {
+            width: 80px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s, opacity 0.5s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-back {
+            background-color: var(--card-back);
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.2) 10px,
+                rgba(255,255,255,0.2) 20px
+            );
+        }
+
+        .card-front {
+            background-color: var(--card-bg);
+            transform: rotateY(180deg);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .overlay h2 {
+            font-size: 1.6rem;
+            margin-top: 0;
+            white-space: nowrap; 
+        }
+
+        .overlay p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .overlay .final-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 15px 0;
+        }
+
+        .overlay.clear h2 {
+            color: #4CAF50;
+        }
+
+        .overlay.time-up h2 {
+            color: #d32f2f;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>神経衰弱ゲーム</h1>
+    
+    <div class="dashboard">
+        <div>スコア: <span id="score">0</span></div>
+        <div>残り時間: <span id="time">60</span>秒</div>
+    </div>
+    
+    <button id="start-btn">ゲームスタート</button>
+
+    <div class="board-container">
+        <div id="overlay" class="overlay">
+            <h2 id="message-title">🎉 ゲームクリア！ 🎉</h2>
+            <div id="clear-details">
+                <p>ペア揃い: <span id="base-score">0</span></p>
+                <p>タイムボーナス (<span id="time-left-bonus">0</span>秒 × 10): +<span id="bonus-points">0</span></p>
+            </div>
+            <p>最終スコア</p>
+            <p class="final-score" id="final-score">0</p>
+            <p id="message-text">おめでとうございます！</p>
+        </div>
+
+        <div class="board" id="board"></div>
+    </div>
+
+    <script>
+        const EMOJIS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝'];
+        const GAME_TIME = 60;
+        const MATCH_POINTS = 10;
+        const TIME_BONUS_FACTOR = 10;
+
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let score = 0;
+        let timeLeft = GAME_TIME;
+        let timerId = null;
+        let isPlaying = false;
+
+        const boardEl = document.getElementById('board');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+        
+        const overlayEl = document.getElementById('overlay');
+        const messageTitleEl = document.getElementById('message-title');
+        const clearDetailsEl = document.getElementById('clear-details');
+        const baseScoreEl = document.getElementById('base-score');
+        const timeLeftBonusEl = document.getElementById('time-left-bonus');
+        const bonusPointsEl = document.getElementById('bonus-points');
+        const finalScoreEl = document.getElementById('final-score');
+        const messageTextEl = document.getElementById('message-text');
+
+        function initGame() {
+            boardEl.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            score = 0;
+            timeLeft = GAME_TIME;
+            scoreEl.textContent = score;
+            timeEl.textContent = timeLeft;
+            
+            overlayEl.style.display = 'none';
+            overlayEl.classList.remove('clear', 'time-up');
+
+            const deck = [...EMOJIS, ...EMOJIS];
+            deck.sort(() => Math.random() - 0.5);
+
+            deck.forEach((emoji, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.classList.add('card');
+                cardEl.dataset.emoji = emoji;
+                cardEl.dataset.index = index;
+
+                cardEl.innerHTML = `
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">\${emoji}</div>
+                `;
+
+                cardEl.addEventListener('click', () => flipCard(cardEl));
+                boardEl.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(card) {
+            if (!isPlaying || flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const match = card1.dataset.emoji === card2.dataset.emoji;
+
+            if (match) {
+                score += MATCH_POINTS;
+                scoreEl.textContent = score;
+                matchedPairs++;
+
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    flippedCards = [];
+                    
+                    if (matchedPairs === EMOJIS.length) {
+                        endGame(true);
+                    }
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function endGame(isClear) {
+            isPlaying = false;
+            clearInterval(timerId);
+            boardEl.style.pointerEvents = 'none';
+            startBtn.disabled = false;
+            startBtn.textContent = 'もう一度プレイ';
+
+            if (isClear) {
+                const timeBonus = timeLeft * TIME_BONUS_FACTOR;
+                const totalScore = score + timeBonus;
+                
+                messageTitleEl.textContent = '🎉 ゲームクリア！ 🎉';
+                clearDetailsEl.style.display = 'block';
+                baseScoreEl.textContent = score;
+                timeLeftBonusEl.textContent = timeLeft;
+                bonusPointsEl.textContent = timeBonus;
+                finalScoreEl.textContent = totalScore;
+                messageTextEl.textContent = 'おめでとうございます！👏';
+                overlayEl.classList.add('clear');
+                
+                scoreEl.textContent = totalScore;
+            } else {
+                messageTitleEl.textContent = '⏰ タイムアップ！';
+                clearDetailsEl.style.display = 'none';
+                finalScoreEl.textContent = score;
+                messageTextEl.textContent = 'ゲームオーバー... 次回はもっと速く！';
+                overlayEl.classList.add('time-up');
+            }
+            
+            overlayEl.style.display = 'block';
+        }
+
+        startBtn.addEventListener('click', () => {
+            initGame();
+            isPlaying = true;
+            boardEl.style.pointerEvents = 'auto';
+            startBtn.disabled = true;
+            startTimer();
+        });
+
+        initGame();
+    </script>
+</body>
+</html>
+''';
+    }
+
+    // レベル1, 2: おみくじ
     return '''
 <!doctype html>
 <html lang="ja">
