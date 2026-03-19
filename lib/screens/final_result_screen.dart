@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../services/firestore_service.dart';
 
 class FinalResultScreen extends StatefulWidget {
   final int level;
@@ -31,6 +32,8 @@ class _FinalResultScreenState extends State<FinalResultScreen>
   // ── ダミーデータ（後でGemini APIに置き換え） ──
   late final int _firstScore;
   final int _secondScore = 88;
+  bool _rankingRegistered = false;
+  final _firestoreService = FirestoreService();
   final String _finalFeedback =
       '2回目の挑戦で大きく改善されました！プロンプトに具体的な指示を追加したことで、より目標に近いプロダクトが生成されました。この調子でプロンプトの精度を上げていきましょう！';
 
@@ -120,7 +123,13 @@ class _FinalResultScreenState extends State<FinalResultScreen>
               opacity: _fadeAnimation,
               child: _buildPromptComparison(),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
+            // ── ランキング登録ボタン ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildRankingButton(),
+            ),
+            const SizedBox(height: 12),
             // ── ホームに戻るボタン ──
             FadeTransition(
               opacity: _fadeAnimation,
@@ -368,6 +377,234 @@ class _FinalResultScreenState extends State<FinalResultScreen>
           ),
         ),
       ],
+    );
+  }
+
+  // ── ランキング登録ボタン ──
+  Widget _buildRankingButton() {
+    if (_rankingRegistered) {
+      return Container(
+        width: double.infinity,
+        height: 56,
+        decoration: BoxDecoration(
+          color: AppTheme.levelEasy.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.levelEasy.withValues(alpha: 0.3)),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle_outline, color: AppTheme.levelEasy),
+            SizedBox(width: 8),
+            Text(
+              'ランキングに登録しました！',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.levelEasy,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton.icon(
+        onPressed: () => _showNameInputDialog(),
+        icon: const Icon(Icons.emoji_events),
+        label: const Text(
+          'ランキングに登録',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.rankingColor,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shadowColor: AppTheme.rankingColor.withValues(alpha: 0.3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showNameInputDialog() async {
+    final controller = TextEditingController();
+    String? errorMessage;
+    bool isLoading = false;
+
+    final name = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> onSubmit() async {
+            final input = controller.text.trim();
+            if (input.isEmpty) return;
+            setDialogState(() {
+              isLoading = true;
+              errorMessage = null;
+            });
+            try {
+              await _firestoreService.addRanking(
+                name: input,
+                score: _secondScore,
+                level: widget.level,
+              );
+              if (dialogContext.mounted) Navigator.pop(dialogContext, input);
+            } catch (e) {
+              setDialogState(() {
+                isLoading = false;
+                errorMessage = '登録に失敗しました\n$e';
+              });
+            }
+          }
+
+          return AlertDialog(
+            title: const Text('名前を入力'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  maxLength: 20,
+                  enabled: !isLoading,
+                  decoration: const InputDecoration(hintText: 'ニックネーム'),
+                  onSubmitted: (_) => onSubmit(),
+                ),
+                if (errorMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorMessage!,
+                    style: const TextStyle(
+                      color: AppTheme.levelHard,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isLoading ? null : () => Navigator.pop(dialogContext),
+                child: const Text('キャンセル'),
+              ),
+              ElevatedButton(
+                onPressed: isLoading ? null : onSubmit,
+                child: isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('登録'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (name == null || !mounted) return;
+    setState(() => _rankingRegistered = true);
+    _showRegisteredDialog(name);
+  }
+
+  void _showRegisteredDialog(String name) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.rankingColor.withValues(alpha: 0.12),
+                ),
+                child: const Icon(
+                  Icons.emoji_events,
+                  size: 44,
+                  color: AppTheme.rankingColor,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'ランキング登録完了！',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+              const SizedBox(height: 12),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: AppTheme.textMedium,
+                    height: 1.6,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const TextSpan(text: ' さんのスコア\n'),
+                    TextSpan(
+                      text: '$_secondScore pt',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.rankingColor,
+                      ),
+                    ),
+                    const TextSpan(text: '\nを登録しました！'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.rankingColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: const Text(
+                    'とじる',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

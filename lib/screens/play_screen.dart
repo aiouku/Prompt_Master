@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import '../theme.dart';
 import 'result_screen.dart';
 import 'final_result_screen.dart';
+import '../widgets/html_preview.dart';
+import '../services/gemini_service.dart';
 
 class PlayScreen extends StatefulWidget {
   final int level;
@@ -32,8 +33,495 @@ class _PlayScreenState extends State<PlayScreen> {
   bool _showHint = false;
   bool _hasSubmitted = false;
   bool _isLoading = false;
-  String _geminiResponse = '';
-  final int _currentScore = 0;
+  int _currentScore = 0;
+  final GeminiService _geminiService = GeminiService();
+  double _progressPercent = 0.0;
+  Timer? _progressTimer;
+
+  // ── HTMLコンテンツ（サンプル） ──
+  late String _targetHtml;
+  String _generatedHtml = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _targetHtml = _getSampleHtml(widget.level);
+  }
+
+  String _getSampleHtml(int level) {
+    // レベルに応じたサンプルHTML
+    return '''
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>おみくじ</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&display=swap');
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #f5f0e1;
+        background-image:
+          radial-gradient(ellipse at 20% 50%, rgba(210, 180, 140, 0.15) 0%, transparent 60%),
+          radial-gradient(ellipse at 80% 50%, rgba(210, 180, 140, 0.15) 0%, transparent 60%);
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        overflow: auto;
+        position: relative;
+      }
+
+      /* 和紙テクスチャ風のオーバーレイ */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .container {
+        text-align: center;
+        padding: 30px 40px 40px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* === タイトル === */
+      h1 {
+        font-size: 2.2rem;
+        color: #4a2c0a;
+        margin-bottom: 24px;
+        font-weight: 900;
+        letter-spacing: 0.15em;
+        text-shadow: 1px 1px 0 rgba(212, 175, 55, 0.3);
+      }
+
+      /* === おみくじ筒 === */
+      .omikuji-box {
+        width: 120px;
+        height: 180px;
+        margin: 0 auto 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: transform 0.3s ease;
+        cursor: default;
+      }
+
+      .cylinder-body {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #8B6914, #D4A017, #C4961A, #8B6914);
+        border-radius: 12px 12px 6px 6px;
+        position: relative;
+        box-shadow:
+          inset -6px 0 12px rgba(0, 0, 0, 0.2),
+          inset 6px 0 12px rgba(255, 255, 255, 0.1),
+          0 6px 20px rgba(0, 0, 0, 0.25);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      /* 木目テクスチャ */
+      .cylinder-body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 8px,
+          rgba(101, 67, 33, 0.08) 8px,
+          rgba(101, 67, 33, 0.08) 9px
+        );
+        border-radius: inherit;
+      }
+
+      /* 筒の上蓋 */
+      .cylinder-body::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -2px;
+        right: -2px;
+        height: 18px;
+        background: linear-gradient(to bottom, #5c3a0e, #8B6914);
+        border-radius: 10px 10px 0 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .cylinder-label {
+        writing-mode: vertical-rl;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        letter-spacing: 0.2em;
+        position: relative;
+        z-index: 1;
+        margin-top: 10px;
+      }
+
+      .omikuji-box:hover {
+        transform: scale(1.05);
+      }
+
+      .omikuji-box.shake {
+        animation: shake 0.6s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: rotate(0deg) translateY(0); }
+        10% { transform: rotate(12deg) translateY(-4px); }
+        20% { transform: rotate(-12deg) translateY(-2px); }
+        30% { transform: rotate(10deg) translateY(-6px); }
+        40% { transform: rotate(-8deg) translateY(-3px); }
+        50% { transform: rotate(6deg) translateY(-5px); }
+        60% { transform: rotate(-5deg) translateY(-2px); }
+        70% { transform: rotate(3deg) translateY(-3px); }
+        80% { transform: rotate(-2deg) translateY(-1px); }
+        90% { transform: rotate(1deg); }
+      }
+
+      /* === 短冊（結果表示） === */
+      .tanzaku-wrapper {
+        perspective: 600px;
+        margin: 0 auto 16px;
+      }
+
+      .tanzaku {
+        width: 120px;
+        min-height: 80px;
+        margin: 0 auto;
+        background: linear-gradient(180deg, #fefcf3 0%, #f8f0dc 100%);
+        border: 2px solid #d4af37;
+        border-radius: 4px;
+        padding: 16px 10px;
+        position: relative;
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.1),
+          inset 0 0 20px rgba(212, 175, 55, 0.05);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* 短冊の穴 */
+      .tanzaku::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1px solid #d4af37;
+        background: #f5f0e1;
+      }
+
+      /* 短冊の糸 */
+      .tanzaku::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1px;
+        height: 8px;
+        background: #d4af37;
+      }
+
+      .result {
+        font-size: 2.8rem;
+        font-weight: 900;
+        color: #4a2c0a;
+        writing-mode: vertical-rl;
+        letter-spacing: 0.1em;
+      }
+
+      /* 運勢別カラー */
+      .result.daikichi { color: #b91c1c; }
+      .result.kichi { color: #c2410c; }
+      .result.chukichi { color: #b45309; }
+      .result.shokichi { color: #15803d; }
+      .result.suekichi { color: #1d4ed8; }
+      .result.kyo { color: #6b7280; }
+      .result.daikyo { color: #374151; }
+
+      /* === メッセージ === */
+      .message {
+        color: #5c4a2a;
+        font-size: 1rem;
+        margin-bottom: 24px;
+        min-height: 3em;
+        line-height: 1.8;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* === ボタン === */
+      .draw-btn {
+        padding: 14px 44px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+        color: #fff;
+        background: linear-gradient(to bottom, #dc2626, #b91c1c);
+        border: 2px solid #991b1b;
+        border-radius: 6px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        letter-spacing: 0.15em;
+        position: relative;
+      }
+
+      .draw-btn::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        height: 40%;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+        border-radius: 4px 4px 50% 50%;
+        pointer-events: none;
+      }
+
+      .draw-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(185, 28, 28, 0.4);
+      }
+
+      .draw-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(185, 28, 28, 0.3);
+      }
+
+      .draw-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* === 和柄サイド装飾 === */
+      .pattern-left,
+      .pattern-right {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: 60px;
+        z-index: 0;
+        opacity: 0.06;
+        pointer-events: none;
+      }
+
+      .pattern-left {
+        left: 0;
+        background-image: repeating-linear-gradient(
+          60deg,
+          #8B4513 0px,
+          #8B4513 1px,
+          transparent 1px,
+          transparent 20px
+        ),
+        repeating-linear-gradient(
+          -60deg,
+          #8B4513 0px,
+          #8B4513 1px,
+          transparent 1px,
+          transparent 20px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          #8B4513 0px,
+          #8B4513 1px,
+          transparent 1px,
+          transparent 20px
+        );
+      }
+
+      .pattern-right {
+        right: 0;
+        background-image:
+          radial-gradient(circle at 50% 100%, transparent 18px, #8B4513 18px, #8B4513 19px, transparent 19px),
+          radial-gradient(circle at 50% 100%, transparent 12px, #8B4513 12px, #8B4513 13px, transparent 13px),
+          radial-gradient(circle at 50% 100%, transparent 6px, #8B4513 6px, #8B4513 7px, transparent 7px);
+        background-size: 40px 20px;
+      }
+
+      /* === レスポンシブ === */
+      @media (max-width: 480px) {
+        .container {
+          padding: 20px;
+        }
+
+        .torii {
+          width: 200px;
+          height: 80px;
+        }
+
+        h1 {
+          font-size: 1.8rem;
+        }
+
+        .omikuji-box {
+          width: 100px;
+          height: 150px;
+        }
+
+        .cylinder-label {
+          font-size: 1.1rem;
+        }
+
+        .result {
+          font-size: 2.2rem;
+        }
+
+        .pattern-left,
+        .pattern-right {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>おみくじ</h1>
+
+      <!-- おみくじ筒 -->
+      <div id="omikuji-box" class="omikuji-box">
+        <div class="cylinder-body">
+          <div class="cylinder-label">御神籤</div>
+        </div>
+      </div>
+
+      <!-- 結果表示（短冊風） -->
+      <div class="tanzaku-wrapper">
+        <div class="tanzaku">
+          <p id="result" class="result">？</p>
+        </div>
+      </div>
+
+      <p id="message" class="message">ボタンを押しておみくじを引こう！</p>
+      <button id="draw-btn" class="draw-btn">おみくじを引く</button>
+    </div>
+
+    <!-- 和柄の装飾 -->
+    <div class="pattern-left"></div>
+    <div class="pattern-right"></div>
+
+    <script>
+      const fortunes = [
+        {
+          result: "大吉",
+          className: "daikichi",
+          message: "最高の運勢！何をやってもうまくいく日です！",
+          weight: 10,
+        },
+        {
+          result: "吉",
+          className: "kichi",
+          message: "良い運勢です。積極的に行動しましょう！",
+          weight: 20,
+        },
+        {
+          result: "中吉",
+          className: "chukichi",
+          message: "まずまずの運勢。コツコツ頑張れば吉報あり。",
+          weight: 25,
+        },
+        {
+          result: "小吉",
+          className: "shokichi",
+          message: "小さな幸せが訪れます。見逃さないで！",
+          weight: 20,
+        },
+        {
+          result: "末吉",
+          className: "suekichi",
+          message: "今は静かに待つ時。やがて運が開けます。",
+          weight: 15,
+        },
+        {
+          result: "凶",
+          className: "kyo",
+          message: "慎重に過ごしましょう。無理は禁物です。",
+          weight: 8,
+        },
+        {
+          result: "大凶",
+          className: "daikyo",
+          message: "厄落としのチャンス！ここから上がるのみ！",
+          weight: 2,
+        },
+      ];
+
+      const resultEl = document.getElementById("result");
+      const messageEl = document.getElementById("message");
+      const drawBtn = document.getElementById("draw-btn");
+      const box = document.getElementById("omikuji-box");
+
+      function drawFortune() {
+        const totalWeight = fortunes.reduce((sum, f) => sum + f.weight, 0);
+        let random = Math.random() * totalWeight;
+
+        for (const fortune of fortunes) {
+          random -= fortune.weight;
+          if (random <= 0) {
+            return fortune;
+          }
+        }
+        return fortunes[fortunes.length - 1];
+      }
+
+      drawBtn.addEventListener("click", () => {
+        drawBtn.disabled = true;
+
+        // Reset
+        resultEl.className = "result";
+        resultEl.textContent = "？";
+        messageEl.textContent = "おみくじを振っています...";
+
+        // Shake animation
+        box.classList.remove("shake");
+        void box.offsetWidth; // reflow to restart animation
+        box.classList.add("shake");
+
+        setTimeout(() => {
+          const fortune = drawFortune();
+          resultEl.textContent = fortune.result;
+          resultEl.className = "result " + fortune.className;
+          messageEl.textContent = fortune.message;
+          drawBtn.disabled = false;
+        }, 700);
+      });
+    </script>
+  </body>
+</html>
+''';
+  }
 
   // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
   final List<String> _hintTexts = [
@@ -68,8 +556,34 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
+  void _startProgressTimer() {
+    _progressPercent = 0.0;
+    _progressTimer?.cancel();
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
+      setState(() {
+        if (_progressPercent < 70) {
+          _progressPercent += 3.0;
+        } else if (_progressPercent < 90) {
+          _progressPercent += 1.0;
+        } else if (_progressPercent < 95) {
+          _progressPercent += 0.3;
+        }
+        // 95%で停止して完了を待つ
+      });
+    });
+  }
+
+  void _stopProgressTimer() {
+    _progressTimer?.cancel();
+    _progressTimer = null;
+    setState(() {
+      _progressPercent = 100.0;
+    });
+  }
+
   @override
   void dispose() {
+    _progressTimer?.cancel();
     _promptController.dispose();
     super.dispose();
   }
@@ -203,23 +717,41 @@ class _PlayScreenState extends State<PlayScreen> {
         ];
 
         if (isWide) {
-          return SizedBox(
-            height: 360, // 横並びの時は高さを固定
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: children[0]),
-                children[1], // SizedBox
-                Expanded(child: children[2]),
-              ],
+          return Center(
+            child: SizedBox(
+              height: 600, // 横並びの時は高さを固定
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 500 / 600,
+                      child: children[0],
+                    ),
+                  ),
+                  children[1], // SizedBox
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 500 / 600,
+                      child: children[2],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         } else {
           return Column(
             children: [
-              SizedBox(height: 300, child: children[0]),
+              AspectRatio(
+                aspectRatio: 500 / 550,
+                child: children[0],
+              ),
               children[1], // SizedBox
-              SizedBox(height: 300, child: children[2]),
+              AspectRatio(
+                aspectRatio: 500 / 550,
+                child: children[2],
+              ),
             ],
           );
         }
@@ -272,7 +804,12 @@ class _PlayScreenState extends State<PlayScreen> {
             ),
           ),
           // パネルコンテンツ
-          Expanded(child: child),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+              child: child,
+            ),
+          ),
         ],
       ),
     );
@@ -280,6 +817,37 @@ class _PlayScreenState extends State<PlayScreen> {
 
   // ── 目標プロダクトプレビュー ──
   Widget _buildTargetPreview() {
+    return HtmlPreview(
+      htmlContent: _targetHtml,
+      viewId: 'target_preview_${widget.level}',
+    );
+  }
+
+  // ── 生成プロダクトプレビュー ──
+  Widget _buildGeneratedPreview() {
+    if (_isLoading) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(color: AppTheme.primaryPurple),
+            const SizedBox(height: 16),
+            Text(
+              'Geminiが生成中... ${_progressPercent.toInt()}%',
+              style: const TextStyle(fontSize: 13, color: AppTheme.textMedium),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_hasSubmitted) {
+      return HtmlPreview(
+        htmlContent: _generatedHtml,
+        viewId: 'generated_preview_${widget.level}',
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -287,61 +855,23 @@ class _PlayScreenState extends State<PlayScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
-              '目標プロダクトを表示',
+            Icon(
+              Icons.arrow_downward_rounded,
+              size: 32,
+              color: Colors.grey.shade300,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'プロンプトを送信すると\nここに結果が表示されます',
               style: TextStyle(
                 fontSize: 13,
-                color: AppTheme.textMedium,
+                color: Colors.grey.shade400,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // ── 生成プロダクトプレビュー ──
-  Widget _buildGeneratedPreview() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _hasSubmitted
-            ? SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  _geminiResponse,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textDark,
-                    height: 1.5,
-                  ),
-                ),
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.arrow_downward_rounded,
-                    size: 32,
-                    color: Colors.grey.shade300,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'プロンプトを送信すると\nここに結果が表示されます',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade400,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
       ),
     );
   }
@@ -564,8 +1094,43 @@ class _PlayScreenState extends State<PlayScreen> {
                 ],
               ),
               child: IconButton(
-                onPressed: _isLoading ? null : _submitPrompt,
-                icon: const Icon(Icons.send_rounded, color: Colors.white),
+                onPressed: _isLoading || _hasSubmitted ? null : () async {
+                  final promptText = _promptController.text;
+                  if (promptText.isEmpty) return;
+
+                  setState(() {
+                    _isLoading = true;
+                  });
+                  _startProgressTimer();
+
+                  try {
+                    final generatedHtml = await _geminiService.generateHtml(promptText);
+
+                    _stopProgressTimer();
+                    setState(() {
+                      _hasSubmitted = true;
+                      _isLoading = false;
+                      _generatedHtml = generatedHtml;
+                      // スコア計算ロジック（実際はGeminiで行うが、一旦固定値 or 文字数等でモック）
+                      _currentScore = 70 + (promptText.length % 30);
+                      if (_currentScore > 100) _currentScore = 95;
+                    });
+                  } catch (e) {
+                    _stopProgressTimer();
+                    setState(() {
+                      _isLoading = false;
+                      _progressPercent = 0.0;
+                    });
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('生成エラー: $e')),
+                      );
+                    }
+                  }
+                },
+                icon: _isLoading
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : const Icon(Icons.send_rounded, color: Colors.white),
               ),
             ),
           ],
@@ -635,35 +1200,6 @@ class _PlayScreenState extends State<PlayScreen> {
         ),
       ),
     );
-  }
-
-  // ── Gemini送信処理 ──
-  Future<void> _submitPrompt() async {
-    final prompt = _promptController.text.trim();
-    if (prompt.isEmpty) return;
-
-    setState(() {
-      _isLoading = true;
-      _hasSubmitted = true;
-      _geminiResponse = '';
-    });
-
-    try {
-      final model = GenerativeModel(
-        model: 'gemini-2.5-flash',
-        apiKey: dotenv.env['GEMINI_API_KEY'] ?? '',
-      );
-      final result = await model.generateContent([Content.text(prompt)]);
-      setState(() {
-        _geminiResponse = result.text ?? '(レスポンスなし)';
-      });
-    } catch (e) {
-      setState(() {
-        _geminiResponse = 'エラー: $e';
-      });
-    } finally {
-      setState(() => _isLoading = false);
-    }
   }
 
   // ── 退出確認ダイアログ ──

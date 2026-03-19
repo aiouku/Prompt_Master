@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'level_select_screen.dart';
+import 'ranking_screen.dart';
 import 'rules_screen.dart';
 
 class TopScreen extends StatelessWidget {
@@ -91,7 +92,12 @@ class TopScreen extends StatelessWidget {
                           label: 'ランキング',
                           color: AppTheme.rankingColor,
                           onTap: () {
-                            // TODO: ランキング画面へ
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const RankingScreen(),
+                              ),
+                            );
                           },
                         ),
                         _MenuCard(
