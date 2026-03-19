@@ -76,7 +76,7 @@ class _PlayScreenState extends State<PlayScreen> {
           radial-gradient(ellipse at 20% 50%, rgba(210, 180, 140, 0.15) 0%, transparent 60%),
           radial-gradient(ellipse at 80% 50%, rgba(210, 180, 140, 0.15) 0%, transparent 60%);
         font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
-        overflow: hidden;
+        overflow: auto;
         position: relative;
       }
 

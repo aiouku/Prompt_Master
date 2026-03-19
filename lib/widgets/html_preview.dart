@@ -13,6 +13,15 @@ class HtmlPreview extends StatelessWidget {
     required this.viewId,
   });
 
+  // iframe内のHTMLコンテンツにスクロール用CSSを注入する
+  String _injectScrollCss(String content) {
+    const css = '<style>html, body { overflow-y: auto !important; overflow-x: hidden !important; }</style>';
+    if (content.contains('</head>')) {
+      return content.replaceFirst('</head>', '$css</head>');
+    }
+    return css + content;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
@@ -20,33 +29,29 @@ class HtmlPreview extends StatelessWidget {
         builder: (context, constraints) {
           final double width = constraints.maxWidth;
           final double height = constraints.maxHeight;
-          
+
           if (width <= 0 || height <= 0) return const SizedBox.shrink();
 
-          // 基準となる幅（500px）と高さ（600px）をベースにスケールを計算
-          // 幅だけでなく高さも考慮することで、画面が大きくなってもコンテンツが拡大されすぎないようにする
           const double baseWidth = 500.0;
           const double baseHeight = 600.0;
           final double scale = [
             width / baseWidth,
             height / baseHeight,
           ].reduce((a, b) => a < b ? a : b);
-          
+
+          final scrollableContent = _injectScrollCss(htmlContent);
           // コンテンツ、ID、サイズが変わった時に再読み込みされるようにハッシュを含める
-          final uniqueId = '${viewId}_${htmlContent.hashCode}_${width.toInt()}_${height.toInt()}';
-          
+          final uniqueId = '${viewId}_${scrollableContent.hashCode}_${width.toInt()}_${height.toInt()}';
+
           // ignore: undefined_prefixed_name
           ui.platformViewRegistry.registerViewFactory(uniqueId, (int viewId) {
             final iframe = html.IFrameElement()
-              ..srcdoc = htmlContent
+              ..srcdoc = scrollableContent
               ..style.border = 'none'
-              // 描画領域をスケールに合わせて仮想的に拡張し、
-              // scaleで実際の表示サイズに収めることで、表示範囲を維持する
               ..style.width = '${(width / scale).toInt()}px'
               ..style.height = '${(height / scale).toInt()}px'
               ..style.transform = 'scale($scale)'
-              ..style.transformOrigin = '0 0'
-              ..style.overflow = 'hidden';
+              ..style.transformOrigin = '0 0';
             return iframe;
           });
 
