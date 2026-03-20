@@ -51,7 +51,7 @@ class RulesScreen extends StatelessWidget {
       icon: Icons.emoji_events_rounded,
       color: Color(0xFFFFD43B),
       title: '最終スコアを確認セヨ！',
-      description: '最終結果画面でスコアを確認セヨ。\nどれだけ完璧に再現できるか試セ！',
+      description: '最終結果画面でスコアを確認セヨ。\nどれだけ完璧に再現できているか確認セヨ！',
     ),
     _StepData(
       number: '⑦',
@@ -79,7 +79,10 @@ class RulesScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppTheme.accentNormal, width: 1.5),
+                        border: Border.all(
+                          color: AppTheme.accentNormal,
+                          width: 1.5,
+                        ),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(
@@ -92,7 +95,10 @@ class RulesScreen extends StatelessWidget {
                   const SizedBox(width: 16),
                   Text(
                     'アソビカタ',
-                    style: GoogleFonts.dotGothic16(fontSize: 20, color: Colors.white),
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -101,165 +107,180 @@ class RulesScreen extends StatelessWidget {
             // ── コンテンツ ──
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                // ヘッダー
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: _cardBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _colorPurple.withValues(alpha: 0.5),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.menu_book_rounded,
-                        size: 48,
-                        color: _colorPurple,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'プレイの流れ',
-                        style: GoogleFonts.dotGothic16(
-                          fontSize: 20,
-                          color: Colors.white70,
+                        // ヘッダー
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: _cardBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _colorPurple.withValues(alpha: 0.5),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.menu_book_rounded,
+                                size: 48,
+                                color: _colorPurple,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'プレイの流れ',
+                                style: GoogleFonts.dotGothic16(
+                                  fontSize: 20,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'プロンプトを工夫して目標プロダクトを再現セヨ！',
+                                style: GoogleFonts.dotGothic16(
+                                  fontSize: 12,
+                                  color: Colors.white38,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'プロンプトを工夫して目標プロダクトを再現セヨ！',
-                        style: GoogleFonts.dotGothic16(
-                          fontSize: 12,
-                          color: Colors.white38,
+
+                        const SizedBox(height: 24),
+
+                        // ステップリスト
+                        ...List.generate(_steps.length, (index) {
+                          final step = _steps[index];
+                          final isLast = index == _steps.length - 1;
+                          return Column(
+                            children: [
+                              _StepCard(step: step),
+                              if (!isLast)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: Colors.white24,
+                                      size: 28,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        }),
+
+                        const SizedBox(height: 24),
+
+                        // 注意書き
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(
+                              0xFFFFD43B,
+                            ).withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(
+                                0xFFFFD43B,
+                              ).withValues(alpha: 0.5),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                color: Color(0xFFFFD43B),
+                                size: 22,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '注意！',
+                                      style: GoogleFonts.dotGothic16(
+                                        fontSize: 14,
+                                        color: const Color(0xFFFFD43B),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'ヒントを使うと5点ずつ減点になるゾ！\n自分の力でプロンプトを考えてミヨ💪',
+                                      style: GoogleFonts.dotGothic16(
+                                        fontSize: 12,
+                                        color: const Color(
+                                          0xFFFFD43B,
+                                        ).withValues(alpha: 0.75),
+                                        height: 1.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
 
-                const SizedBox(height: 24),
+                        const SizedBox(height: 32),
 
-                // ステップリスト
-                ...List.generate(_steps.length, (index) {
-                  final step = _steps[index];
-                  final isLast = index == _steps.length - 1;
-                  return Column(
-                    children: [
-                      _StepCard(step: step),
-                      if (!isLast)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Center(
-                            child: Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Colors.white24,
-                              size: 28,
+                        // 始めるボタン
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _colorPurple,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'さっそく遊んでみる！',
+                                  style: GoogleFonts.dotGothic16(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                    ],
-                  );
-                }),
 
-                const SizedBox(height: 24),
-
-                // 注意書き
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFD43B).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFFFD43B).withValues(alpha: 0.5),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: Color(0xFFFFD43B),
-                        size: 22,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '注意！',
-                              style: GoogleFonts.dotGothic16(
-                                fontSize: 14,
-                                color: const Color(0xFFFFD43B),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'ヒントを使うと減点になるゾ！\n自分の力でプロンプトを考えてミヨ💪',
-                              style: GoogleFonts.dotGothic16(
-                                fontSize: 12,
-                                color: const Color(0xFFFFD43B).withValues(alpha: 0.75),
-                                height: 1.6,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-
-                // 始めるボタン
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _colorPurple,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          'さっそく遊んでみる！',
-                          style: GoogleFonts.dotGothic16(
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
-        ),
-      ),
+              ),
             ),
           ],
         ),
@@ -316,11 +337,7 @@ class _StepCard extends StatelessWidget {
                 width: 1.5,
               ),
             ),
-            child: Icon(
-              step.icon,
-              color: step.color,
-              size: 24,
-            ),
+            child: Icon(step.icon, color: step.color, size: 24),
           ),
           const SizedBox(width: 14),
           // テキスト
