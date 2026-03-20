@@ -181,7 +181,7 @@ class _TopScreenState extends State<TopScreen> with SingleTickerProviderStateMix
               child: TextButton.icon(
                 onPressed: () => AuthService().logout(),
                 icon: const Icon(Icons.logout, size: 18),
-                label: const Text('ログアウト'),
+                label: Text('ログアウト', style: GoogleFonts.dotGothic16()),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.white54,
                 ),
