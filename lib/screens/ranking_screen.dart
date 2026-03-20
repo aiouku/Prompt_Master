@@ -306,13 +306,6 @@ class _RankingTileState extends State<_RankingTile>
     });
   }
 
-  Color get _borderColor {
-    if (rank == 1) return _colorGold.withValues(alpha: 0.8);
-    if (rank == 2) return _colorSilver.withValues(alpha: 0.6);
-    if (rank == 3) return _colorBronze.withValues(alpha: 0.6);
-    return Colors.white12;
-  }
-
   @override
   void dispose() {
     _glitchTimer?.cancel();
