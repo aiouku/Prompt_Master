@@ -64,49 +64,72 @@ class _RankingScreenState extends State<RankingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: _bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _colorCyan),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'ランキング',
-          style: GoogleFonts.dotGothic16(fontSize: 20, color: _colorCyan),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                tabs: _tabs.map((t) => Tab(text: t['label'] as String)).toList(),
-                labelStyle: GoogleFonts.dotGothic16(fontSize: 13),
-                unselectedLabelStyle: GoogleFonts.dotGothic16(fontSize: 13),
-                labelColor: _colorGold,
-                unselectedLabelColor: Colors.white38,
-                indicatorColor: _colorGold,
-                indicatorWeight: 2,
-                dividerColor: Colors.transparent,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── ヘッダー ──
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: _colorCyan, width: 1.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: _colorCyan,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    'ランキング',
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
-              const Divider(color: Color(0xFF2A2A4A), height: 1, thickness: 1),
-            ],
-          ),
+            ),
+            const Divider(color: Color(0xFF2A2A4A), thickness: 1),
+            // ── タブ ──
+            TabBar(
+              controller: _tabController,
+              tabs: _tabs.map((t) => Tab(text: t['label'] as String)).toList(),
+              labelStyle: GoogleFonts.dotGothic16(fontSize: 13),
+              unselectedLabelStyle: GoogleFonts.dotGothic16(fontSize: 13),
+              labelColor: _colorGold,
+              unselectedLabelColor: Colors.white38,
+              indicatorColor: _colorGold,
+              indicatorWeight: 2,
+              dividerColor: Colors.transparent,
+            ),
+            const Divider(color: Color(0xFF2A2A4A), height: 1, thickness: 1),
+            // ── リスト ──
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: _tabs.map((t) {
+                  final level = t['level'] as int?;
+                  return _RankingList(
+                    stream: _firestoreService.getRankings(level: level),
+                    showLevel: level == null,
+                    levelLabel: _levelLabel,
+                    levelColor: _levelColor,
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: _tabs.map((t) {
-          final level = t['level'] as int?;
-          return _RankingList(
-            stream: _firestoreService.getRankings(level: level),
-            showLevel: level == null,
-            levelLabel: _levelLabel,
-            levelColor: _levelColor,
-          );
-        }).toList(),
       ),
     );
   }

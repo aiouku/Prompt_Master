@@ -50,72 +50,105 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: _bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _colorCyan),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          '学習きろく',
-          style: GoogleFonts.dotGothic16(fontSize: 20, color: _colorCyan),
-        ),
-        centerTitle: true,
-      ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: _historyService.getGameHistory(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-                child: CircularProgressIndicator(color: _colorCyan));
-          }
-
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── ヘッダー ──
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
                 children: [
-                  Icon(Icons.history, size: 64, color: Colors.white24),
-                  const SizedBox(height: 16),
-                  Text(
-                    'まだプレイ記録がありません',
-                    style: GoogleFonts.dotGothic16(
-                      fontSize: 16,
-                      color: Colors.white54,
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: _colorCyan, width: 1.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: _colorCyan,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(width: 16),
                   Text(
-                    'ゲームをプレイすると記録が表示されます',
+                    'キロク',
                     style: GoogleFonts.dotGothic16(
-                      fontSize: 13,
-                      color: Colors.white38,
+                      fontSize: 20,
+                      color: Colors.white,
                     ),
                   ),
                 ],
               ),
-            );
-          }
+            ),
+            const Divider(color: Color(0xFF2A2A4A), thickness: 1),
+            // ── リスト ──
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _historyService.getGameHistory(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: _colorCyan),
+                    );
+                  }
 
-          final docs = snapshot.data!.docs;
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.history, size: 64, color: Colors.white24),
+                          const SizedBox(height: 16),
+                          Text(
+                            'まだプレイ記録がありません',
+                            style: GoogleFonts.dotGothic16(
+                              fontSize: 16,
+                              color: Colors.white54,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'ゲームをプレイすると記録が表示されます',
+                            style: GoogleFonts.dotGothic16(
+                              fontSize: 13,
+                              color: Colors.white38,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
 
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 800),
-              child: ListView.builder(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                itemCount: docs.length,
-                itemBuilder: (context, index) {
-                  final data = GameHistoryData.fromMap(
-                      docs[index].data() as Map<String, dynamic>);
-                  return _buildHistoryCard(context, data);
+                  final docs = snapshot.data!.docs;
+
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 800),
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        itemCount: docs.length,
+                        itemBuilder: (context, index) {
+                          final data = GameHistoryData.fromMap(
+                            docs[index].data() as Map<String, dynamic>,
+                          );
+                          return _buildHistoryCard(context, data);
+                        },
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -142,11 +175,11 @@ class HistoryScreen extends StatelessWidget {
           children: [
             // レベルバッジ
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 border: Border.all(
-                    color: _levelColor(data.level).withValues(alpha: 0.5)),
+                  color: _levelColor(data.level).withValues(alpha: 0.5),
+                ),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(

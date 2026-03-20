@@ -43,13 +43,17 @@ class TopScreen extends StatelessWidget {
                             boxShadow: [
                               // ネオンの外側の光
                               BoxShadow(
-                                color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                                color: AppTheme.accentPurple.withValues(
+                                  alpha: 0.3,
+                                ),
                                 blurRadius: 60,
                                 spreadRadius: 20,
                               ),
                               // ネオンの内側の強い光
                               BoxShadow(
-                                color: AppTheme.accentPurple.withValues(alpha: 0.6),
+                                color: AppTheme.accentPurple.withValues(
+                                  alpha: 0.6,
+                                ),
                                 blurRadius: 30,
                                 spreadRadius: 5,
                               ),
@@ -111,7 +115,7 @@ class TopScreen extends StatelessWidget {
                           );
                         },
                         icon: const Icon(Icons.history, size: 18),
-                        label: const Text('学習きろく'),
+                        label: const Text('キロク'),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.white54,
                         ),
