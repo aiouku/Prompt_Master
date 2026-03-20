@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme.dart';
 import '../services/auth_service.dart';
 
@@ -49,6 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.darkBg,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Center(
@@ -59,41 +61,102 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 64),
-                    // ── アイコン ──
+                    // ── タイトルエリア（カード） ──
                     Container(
-                      padding: const EdgeInsets.all(20),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 32),
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            AppTheme.primaryPurple.withValues(alpha: 0.15),
-                            AppTheme.primaryPurple.withValues(alpha: 0.05),
-                          ],
+                        color: AppTheme.darkCardBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppTheme.accentPurple.withValues(alpha: 0.5),
+                          width: 1,
                         ),
                       ),
-                      child: const Icon(
-                        Icons.psychology_alt,
-                        size: 64,
-                        color: AppTheme.primaryPurple,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'プロンプトマスター',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
-                        letterSpacing: 1.2,
+                      child: Column(
+                        children: [
+                          // ── 脳みそアイコン ──
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                                  blurRadius: 60,
+                                  spreadRadius: 20,
+                                ),
+                                BoxShadow(
+                                  color: AppTheme.accentPurple.withValues(alpha: 0.6),
+                                  blurRadius: 30,
+                                  spreadRadius: 5,
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              'assets/images/brain.png',
+                              width: 120,
+                              height: 120,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          RichText(
+                            text: TextSpan(
+                              style: GoogleFonts.dotGothic16(
+                                color: Colors.white,
+                                letterSpacing: 2,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: 'プ',
+                                  style: TextStyle(
+                                    fontSize: 40,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.accentPurple,
+                                    shadows: [
+                                      Shadow(
+                                        color: AppTheme.accentPurple,
+                                        blurRadius: 20,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const TextSpan(
+                                  text: 'ロンプトマスター',
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 48),
                     // ── ユーザー名 ──
                     TextField(
                       controller: _usernameController,
-                      decoration: const InputDecoration(
+                      style: const TextStyle(color: Colors.white),
+                      cursorColor: AppTheme.accentPurple,
+                      decoration: InputDecoration(
                         labelText: 'ユーザー名',
-                        prefixIcon: Icon(Icons.person_outline),
+                        labelStyle: const TextStyle(color: Colors.white54),
+                        prefixIcon: const Icon(Icons.person_outline, color: Colors.white54),
+                        filled: true,
+                        fillColor: AppTheme.darkCardBg,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: AppTheme.accentPurple, width: 2),
+                        ),
                       ),
                       textInputAction: TextInputAction.next,
                     ),
@@ -101,9 +164,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     // ── パスワード ──
                     TextField(
                       controller: _passwordController,
-                      decoration: const InputDecoration(
+                      style: const TextStyle(color: Colors.white),
+                      cursorColor: AppTheme.accentPurple,
+                      decoration: InputDecoration(
                         labelText: 'パスワード',
-                        prefixIcon: Icon(Icons.lock_outline),
+                        labelStyle: const TextStyle(color: Colors.white54),
+                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white54),
+                        filled: true,
+                        fillColor: AppTheme.darkCardBg,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: AppTheme.accentPurple, width: 2),
+                        ),
                       ),
                       obscureText: true,
                       textInputAction: TextInputAction.done,
@@ -117,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: Colors.red,
+                            color: AppTheme.accentHard,
                             fontSize: 14,
                           ),
                         ),
@@ -128,6 +208,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.accentPurple,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                         child: _isLoading
                             ? const SizedBox(
                                 height: 20,
@@ -137,7 +225,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(_isLogin ? 'ログイン' : '新規登録'),
+                            : Text(
+                                _isLogin ? 'ログイン' : '新規登録',
+                                style: GoogleFonts.dotGothic16(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -153,8 +247,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         _isLogin
                             ? 'アカウントをお持ちでない方はこちら'
                             : 'アカウントをお持ちの方はこちら',
-                        style: const TextStyle(
-                          color: AppTheme.primaryPurple,
+                        style: GoogleFonts.dotGothic16(
+                          color: Colors.white54,
                         ),
                       ),
                     ),

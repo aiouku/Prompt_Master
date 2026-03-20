@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme.dart';
 import '../services/game_history_service.dart';
 
@@ -32,8 +33,14 @@ class HistoryDetailScreen extends StatelessWidget {
     final isTwoAttempts = data.attempts >= 2 && data.secondPrompt != null;
 
     return Scaffold(
+      backgroundColor: AppTheme.darkBg,
       appBar: AppBar(
-        title: Text(_levelName(data.level)),
+        backgroundColor: AppTheme.darkBg,
+        foregroundColor: Colors.white,
+        title: Text(
+          _levelName(data.level),
+          style: GoogleFonts.dotGothic16(color: Colors.white),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -101,7 +108,7 @@ class HistoryDetailScreen extends StatelessWidget {
                     '/ 100',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textLight,
+                      color: Colors.white38,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -122,7 +129,7 @@ class HistoryDetailScreen extends StatelessWidget {
         Column(
           children: [
             Icon(Icons.arrow_forward_rounded,
-                size: 28, color: AppTheme.primaryPurple),
+                size: 28, color: AppTheme.accentPurple),
             const SizedBox(height: 4),
             Text(
               data.secondScore! >= data.firstScore ? 'UP!' : 'DOWN',
@@ -149,7 +156,7 @@ class HistoryDetailScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textMedium,
+            color: Colors.white54,
           ),
         ),
         const SizedBox(height: 8),
@@ -234,20 +241,20 @@ class HistoryDetailScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.primaryPurple.withValues(alpha: 0.08),
+        color: AppTheme.accentPurple.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: AppTheme.primaryPurple),
+          Icon(icon, size: 16, color: AppTheme.accentPurple),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppTheme.primaryPurple,
+              color: AppTheme.accentPurple,
             ),
           ),
         ],
@@ -266,15 +273,9 @@ class HistoryDetailScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceWhite,
+        color: AppTheme.darkCardBg,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +307,7 @@ class HistoryDetailScreen extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.backgroundLight,
+              color: AppTheme.darkBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -315,14 +316,14 @@ class HistoryDetailScreen extends StatelessWidget {
                 Row(
                   children: [
                     Icon(Icons.edit_note,
-                        size: 16, color: AppTheme.primaryPurple),
+                        size: 16, color: AppTheme.accentPurple),
                     const SizedBox(width: 6),
                     Text(
                       'プロンプト',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryPurple,
+                        color: AppTheme.accentPurple,
                       ),
                     ),
                   ],
@@ -332,7 +333,7 @@ class HistoryDetailScreen extends StatelessWidget {
                   prompt,
                   style: const TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: Colors.white70,
                     height: 1.5,
                   ),
                 ),
@@ -397,7 +398,7 @@ class HistoryDetailScreen extends StatelessWidget {
                       point,
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textMedium,
+                        color: Colors.white60,
                         height: 1.4,
                       ),
                     ),
@@ -423,7 +424,7 @@ class _ScoreGaugePainter extends CustomPainter {
     const strokeWidth = 10.0;
 
     final bgPaint = Paint()
-      ..color = Colors.grey.shade200
+      ..color = Colors.white.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
