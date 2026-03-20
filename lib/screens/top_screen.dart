@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme.dart';
@@ -6,8 +7,32 @@ import 'level_select_screen.dart';
 import 'ranking_screen.dart';
 import 'history_screen.dart';
 
-class TopScreen extends StatelessWidget {
+class TopScreen extends StatefulWidget {
   const TopScreen({super.key});
+
+  @override
+  State<TopScreen> createState() => _TopScreenState();
+}
+
+class _TopScreenState extends State<TopScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _floatController;
+  late final Animation<double> _floatAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat();
+    _floatAnimation = Tween<double>(begin: 0, end: 2 * pi).animate(_floatController);
+  }
+
+  @override
+  void dispose() {
+    _floatController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,36 +80,35 @@ class TopScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        RichText(
-                          text: TextSpan(
-                            style: GoogleFonts.dotGothic16(
-                              color: Colors.white,
-                              letterSpacing: 2,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'プ',
-                                style: TextStyle(
-                                  fontSize: 65,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.accentPurple,
-                                  shadows: [
-                                    Shadow(
-                                      color: AppTheme.accentPurple,
-                                      blurRadius: 20,
+                        AnimatedBuilder(
+                          animation: _floatAnimation,
+                          builder: (context, _) {
+                            const chars = ['プ', 'ロ', 'ン', 'プ', 'ト', 'マ', 'ス', 'タ', 'ー'];
+                            const phaseStep = 0.7;
+                            return Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: List.generate(chars.length, (i) {
+                                final y = sin(_floatAnimation.value + i * phaseStep) * 4;
+                                final isFirst = i == 0;
+                                return Transform.translate(
+                                  offset: Offset(0, y),
+                                  child: Text(
+                                    chars[i],
+                                    style: GoogleFonts.dotGothic16(
+                                      fontSize: isFirst ? 65 : 36,
+                                      fontWeight: FontWeight.bold,
+                                      color: isFirst ? AppTheme.accentPurple : Colors.white,
+                                      letterSpacing: 2,
+                                      shadows: isFirst
+                                          ? [Shadow(color: AppTheme.accentPurple, blurRadius: 20)]
+                                          : null,
                                     ),
-                                  ],
-                                ),
-                              ),
-                              const TextSpan(
-                                text: 'ロンプトマスター',
-                                style: TextStyle(
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
+                                  ),
+                                );
+                              }),
+                            );
+                          },
                         ),
                       ],
                     ),

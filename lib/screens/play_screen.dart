@@ -93,26 +93,11 @@ class _PlayScreenState extends State<PlayScreen> {
 
   void _onTimeUp() {
     if (!mounted || _hasSubmitted) return;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF0F0F2A),
-        titleTextStyle: GoogleFonts.dotGothic16(fontSize: 16, color: Colors.white),
-        contentTextStyle: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white70),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('⏰ 時間切れ！'),
-        content: const Text('制限時間120秒が経過しました。'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.popUntil(context, (route) => route.isFirst);
-            },
-            child: Text('終了する', style: TextStyle(color: AppTheme.levelHard)),
-          ),
-        ],
-      ),
-    );
+    if (_promptController.text.isEmpty) {
+      Navigator.popUntil(context, (route) => route.isFirst);
+      return;
+    }
+    _submitPrompt();
   }
 
   String _getSampleHtml(int level) {

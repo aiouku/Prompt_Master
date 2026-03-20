@@ -404,7 +404,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(
               'プロンプト比較',
-              style: GoogleFonts.dotGothic16(fontSize: 10, color: _fbPurple),
+              style: GoogleFonts.dotGothic16(fontSize: 12, color: _fbPurple),
             ),
           ),
           Expanded(
@@ -429,7 +429,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.dotGothic16(fontSize: 9, color: accentColor)),
+        Text(label, style: GoogleFonts.dotGothic16(fontSize: 11, color: accentColor)),
         const SizedBox(height: 4),
         Container(
           width: double.infinity,
@@ -442,7 +442,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
           child: Text(
             prompt,
             style: GoogleFonts.dotGothic16(
-              fontSize: 12,
+              fontSize: 14,
               color: Colors.white,
               height: 1.5,
             ),
@@ -463,7 +463,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(
               'プロンプト校正レポート',
-              style: GoogleFonts.dotGothic16(fontSize: 10, color: _fbCyan),
+              style: GoogleFonts.dotGothic16(fontSize: 12, color: _fbCyan),
             ),
           ),
           Expanded(
@@ -557,14 +557,14 @@ class _FinalResultScreenState extends State<FinalResultScreen>
   }
 
   Widget _buildSectionLabel(String label, Color color) {
-    return Text(label, style: GoogleFonts.dotGothic16(fontSize: 11, color: color));
+    return Text(label, style: GoogleFonts.dotGothic16(fontSize: 13, color: color));
   }
 
   Widget _buildPointsSection(String label, Color color, List<String> points) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.dotGothic16(fontSize: 11, color: color)),
+        Text(label, style: GoogleFonts.dotGothic16(fontSize: 13, color: color)),
         const SizedBox(height: 4),
         Container(
           width: double.infinity,
@@ -582,12 +582,12 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('• ', style: GoogleFonts.dotGothic16(fontSize: 11, color: color)),
+                          Text('• ', style: GoogleFonts.dotGothic16(fontSize: 13, color: color)),
                           Expanded(
                             child: Text(
                               p,
                               style: GoogleFonts.dotGothic16(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: Colors.white70,
                                 height: 1.5,
                               ),

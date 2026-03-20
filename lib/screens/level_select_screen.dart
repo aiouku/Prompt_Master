@@ -14,8 +14,51 @@ class LevelSelectScreen extends StatefulWidget {
   State<LevelSelectScreen> createState() => _LevelSelectScreenState();
 }
 
-class _LevelSelectScreenState extends State<LevelSelectScreen> {
+class _LevelSelectScreenState extends State<LevelSelectScreen>
+    with SingleTickerProviderStateMixin {
   int? _selectedLevel;
+  late final AnimationController _animController;
+  late final List<Animation<double>> _fadeAnims;
+  late final List<Animation<Offset>> _slideAnims;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _fadeAnims = List.generate(3, (i) {
+      final start = i * 0.2;
+      final end = (start + 0.5).clamp(0.0, 1.0);
+      return Tween<double>(begin: 0, end: 1).animate(
+        CurvedAnimation(
+          parent: _animController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+    _slideAnims = List.generate(3, (i) {
+      final start = i * 0.2;
+      final end = (start + 0.5).clamp(0.0, 1.0);
+      return Tween<Offset>(
+        begin: const Offset(-0.4, 0),
+        end: Offset.zero,
+      ).animate(
+        CurvedAnimation(
+          parent: _animController,
+          curve: Interval(start, end, curve: Curves.easeOut),
+        ),
+      );
+    });
+    _animController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
 
   static const _levels = [
     _LevelInfo(
@@ -96,10 +139,16 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                       final isSelected = _selectedLevel == info.level;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: _LevelCard(
-                          info: info,
-                          isSelected: isSelected,
-                          onTap: () => setState(() => _selectedLevel = info.level),
+                        child: FadeTransition(
+                          opacity: _fadeAnims[index],
+                          child: SlideTransition(
+                            position: _slideAnims[index],
+                            child: _LevelCard(
+                              info: info,
+                              isSelected: isSelected,
+                              onTap: () => setState(() => _selectedLevel = info.level),
+                            ),
+                          ),
                         ),
                       );
                     }),

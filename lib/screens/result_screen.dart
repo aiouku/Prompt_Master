@@ -336,7 +336,7 @@ class _ResultScreenState extends State<ResultScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(
               'あなたのプロンプト',
-              style: GoogleFonts.dotGothic16(fontSize: 10, color: _fbPurple),
+              style: GoogleFonts.dotGothic16(fontSize: 12, color: _fbPurple),
             ),
           ),
           Expanded(
@@ -353,7 +353,7 @@ class _ResultScreenState extends State<ResultScreen>
                 child: Text(
                   widget.prompt,
                   style: GoogleFonts.dotGothic16(
-                    fontSize: 13,
+                    fontSize: 15,
                     color: Colors.white,
                     height: 1.6,
                   ),
@@ -375,7 +375,7 @@ class _ResultScreenState extends State<ResultScreen>
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Text('プロンプト校正', style: GoogleFonts.dotGothic16(fontSize: 10, color: _fbCyan)),
+            child: Text('プロンプト校正', style: GoogleFonts.dotGothic16(fontSize: 12, color: _fbCyan)),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -460,7 +460,7 @@ class _ResultScreenState extends State<ResultScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.dotGothic16(fontSize: 11, color: color)),
+        Text(label, style: GoogleFonts.dotGothic16(fontSize: 13, color: color)),
         const SizedBox(height: 4),
         Container(
           width: double.infinity,
@@ -478,12 +478,12 @@ class _ResultScreenState extends State<ResultScreen>
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('• ', style: GoogleFonts.dotGothic16(fontSize: 11, color: color)),
+                          Text('• ', style: GoogleFonts.dotGothic16(fontSize: 13, color: color)),
                           Expanded(
                             child: Text(
                               p,
                               style: GoogleFonts.dotGothic16(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: Colors.white70,
                                 height: 1.5,
                               ),
