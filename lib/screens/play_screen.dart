@@ -110,327 +110,150 @@ class _PlayScreenState extends State<PlayScreen> {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>神経衰弱ゲーム</title>
+    <title>信号機アプリ</title>
     <style>
-        :root {
-            --primary-color: #4CAF50;
-            --primary-dark: #388E3C;
-            --bg-color: #f0f8ff;
-            --card-bg: #fff;
-            --card-back: #2196F3;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f0f0;
+    font-family: sans-serif;
+}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-            position: relative;
-            min-height: 100vh;
-        }
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+}
 
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-        }
+.traffic-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    background-color: black;
+    border-radius: 30px;
+}
 
-        .dashboard {
-            display: flex;
-            gap: 30px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin-bottom: 20px;
-            background: white;
-            padding: 15px 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+.lamp {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: rgba(128, 128, 128, 0.3);
+}
 
-        /* --- ボタンのスタイルを立体的に修正 --- */
-        button {
-            padding: 12px 25px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            box-shadow: 0 5px 0 var(--primary-dark);
-            transition: all 0.1s ease;
-            margin-bottom: 10px;
-        }
+.lamp.on-green {
+    background-color: green;
+}
 
-        button:hover:not(:disabled) {
-            background-color: #45a049;
-        }
+.lamp.on-yellow {
+    background-color: yellow;
+}
 
-        button:active:not(:disabled) {
-            transform: translateY(5px);
-            box-shadow: 0 0 0 var(--primary-dark);
-        }
+.lamp.on-red {
+    background-color: red;
+}
 
-        /* ボタンが無効化（ゲーム中）の時のスタイル */
-        button:disabled {
-            background-color: #ccc;
-            color: #888;
-            cursor: not-allowed;
-            /* 押された状態のまま固定する */
-            transform: translateY(5px);
-            box-shadow: 0 0 0 transparent;
-        }
+button {
+    width: 200px;
+    padding: 12px;
+    background-color: #007AFF;
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
 
-        .board-container {
-            position: relative;
-            padding: 20px;
-        }
+button:hover {
+    opacity: 0.8;
+}
 
-        .board {
-            display: grid;
-            grid-template-columns: repeat(4, 80px);
-            grid-gap: 15px;
-            perspective: 1000px;
-            pointer-events: none;
-        }
+.message {
+    font-size: 48px;
+    margin: 0;
+}
 
-        .card {
-            width: 80px;
-            height: 100px;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.5s, opacity 0.5s;
-            cursor: pointer;
-        }
+.message.green {
+    color: green;
+    font-weight: bold;
+}
 
-        .card.flipped {
-            transform: rotateY(180deg);
-        }
-
-        .card.matched {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .card-face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 2.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-
-        .card-back {
-            background-color: var(--card-back);
-            background-image: repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 10px,
-                rgba(255,255,255,0.2) 10px,
-                rgba(255,255,255,0.2) 20px
-            );
-        }
-
-        .card-front {
-            background-color: var(--card-bg);
-            transform: rotateY(180deg);
-        }
-
-        .overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: rgba(255, 255, 255, 0.95);
-            padding: 30px 20px;
-            width: 80%;
-            max-width: 400px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            text-align: center;
-            z-index: 100;
-            display: none;
-        }
-
-        .overlay.clear { border: 3px solid var(--primary-color); }
-        .overlay.time-up { border: 3px solid #f44336; }
-
-        .overlay h2 { margin-top: 0; }
-        .overlay.clear h2 { color: var(--primary-color); }
-        .overlay.time-up h2 { color: #f44336; }
-
-        .score-display { font-size: 3rem; font-weight: bold; color: #333; margin: 10px 0; }
-        .clear-details { margin: 10px 0; text-align: left; display: inline-block; }
-        .clear-details p { margin: 4px 0; font-size: 0.95rem; color: #555; }
+.message.red {
+    color: red;
+    font-weight: 900;
+}
     </style>
 </head>
 <body>
-    <h1>神経衰弱</h1>
-    <div class="dashboard">
-        <span>スコア: <span id="score">0</span></span>
-        <span>時間: <span id="time">60</span>秒</span>
-        <span>ミス: <span id="miss">0</span></span>
-    </div>
-    <button id="start-btn">ゲームスタート</button>
-    <div class="board-container">
-        <div id="board" class="board"></div>
-        <div id="overlay" class="overlay">
-            <h2 id="message-title"></h2>
-            <div id="clear-details" class="clear-details">
-                <p>基本スコア: <span id="base-score"></span>点</p>
-                <p>残り時間: <span id="time-left-bonus"></span>秒</p>
-                <p>ボーナス: +<span id="bonus-points"></span>点</p>
-            </div>
-            <div class="score-display"><span id="final-score"></span>点</div>
-            <p id="message-text"></p>
+    <div class="container">
+        <div class="traffic-box">
+            <div class="lamp" id="green"></div>
+            <div class="lamp" id="yellow"></div>
+            <div class="lamp" id="red"></div>
         </div>
+
+        <button id="switchBtn">色を切り替える</button>
+
+        <p id="message" class="message green">すすめ</p>
     </div>
 
     <script>
-        const EMOJIS = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼'];
-        const SCORE_PER_MATCH = 100;
-        const MISS_PENALTY = 10;
-        const TIME_BONUS_FACTOR = 5;
+let lampNumber = 0;
 
-        let flippedCards = [];
-        let matchedPairs = 0;
-        let score = 0;
-        let missCount = 0;
-        let timeLeft = 60;
-        let timerId = null;
-        let isPlaying = false;
+const greenLamp = document.getElementById("green");
+const yellowLamp = document.getElementById("yellow");
+const redLamp = document.getElementById("red");
+const message = document.getElementById("message");
+const switchBtn = document.getElementById("switchBtn");
 
-        const boardEl = document.getElementById('board');
-        const scoreEl = document.getElementById('score');
-        const timeEl = document.getElementById('time');
-        const missEl = document.getElementById('miss');
-        const startBtn = document.getElementById('start-btn');
-        const overlayEl = document.getElementById('overlay');
-        const messageTitleEl = document.getElementById('message-title');
-        const messageTextEl = document.getElementById('message-text');
-        const clearDetailsEl = document.getElementById('clear-details');
-        const baseScoreEl = document.getElementById('base-score');
-        const timeLeftBonusEl = document.getElementById('time-left-bonus');
-        const bonusPointsEl = document.getElementById('bonus-points');
-        const finalScoreEl = document.getElementById('final-score');
+function updateLamp() {
+    // 全ランプをリセット
+    greenLamp.className = "lamp";
+    yellowLamp.className = "lamp";
+    redLamp.className = "lamp";
 
-        function initGame() {
-            score = 0; missCount = 0; timeLeft = 60; matchedPairs = 0; flippedCards = [];
-            scoreEl.textContent = 0; timeEl.textContent = 60; missEl.textContent = 0;
-            overlayEl.style.display = 'none';
-            overlayEl.className = 'overlay';
-            boardEl.innerHTML = '';
-            boardEl.style.pointerEvents = 'none';
+    // 対応するランプを点灯
+    if (lampNumber === 0) {
+        greenLamp.classList.add("on-green");
+    } else if (lampNumber === 1) {
+        yellowLamp.classList.add("on-yellow");
+    } else if (lampNumber === 2) {
+        redLamp.classList.add("on-red");
+    }
 
-            const cards = [...EMOJIS, ...EMOJIS].sort(() => Math.random() - 0.5);
-            cards.forEach(emoji => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = \`<div class="card-face card-back"></div><div class="card-face card-front">\${emoji}</div>\`;
-                card.addEventListener('click', () => onCardClick(card));
-                boardEl.appendChild(card);
-            });
-        }
+    // 判定テキスト更新
+    if (lampNumber === 2) {
+        message.textContent = "とまれ！";
+        message.className = "message red";
+    } else {
+        message.textContent = "すすめ";
+        message.className = "message green";
+    }
+}
 
-        function onCardClick(card) {
-            if (!isPlaying || flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-            card.classList.add('flipped');
-            flippedCards.push(card);
-            if (flippedCards.length === 2) {
-                const [card1, card2] = flippedCards;
-                const emoji1 = card1.querySelector('.card-front').textContent;
-                const emoji2 = card2.querySelector('.card-front').textContent;
-                if (emoji1 === emoji2) {
-                    score += SCORE_PER_MATCH;
-                    scoreEl.textContent = score;
-                    matchedPairs++;
-                    setTimeout(() => {
-                        card1.classList.add('matched');
-                        card2.classList.add('matched');
-                        flippedCards = [];
+switchBtn.addEventListener("click", function () {
+    lampNumber = lampNumber + 1;
+    if (lampNumber === 3) {
+        lampNumber = 0;
+    }
+    updateLamp();
+});
 
-                        if (matchedPairs === EMOJIS.length) {
-                            endGame(true);
-                        }
-                    }, 500);
-                } else {
-                    setTimeout(() => {
-                        card1.classList.remove('flipped');
-                        card2.classList.remove('flipped');
-                        flippedCards = [];
-                    }, 1000);
-                }
-            }
-        }
-
-        function startTimer() {
-            clearInterval(timerId);
-            timerId = setInterval(() => {
-                timeLeft--;
-                timeEl.textContent = timeLeft;
-
-                if (timeLeft <= 0) {
-                    endGame(false);
-                }
-            }, 1000);
-        }
-
-        function endGame(isClear) {
-            isPlaying = false;
-            clearInterval(timerId);
-            boardEl.style.pointerEvents = 'none';
-            startBtn.disabled = false;
-            startBtn.textContent = 'もう一度プレイ';
-
-            if (isClear) {
-                const timeBonus = timeLeft * TIME_BONUS_FACTOR;
-                const totalScore = score + timeBonus;
-
-                messageTitleEl.textContent = '🎉 ゲームクリア！ 🎉';
-                clearDetailsEl.style.display = 'block';
-                baseScoreEl.textContent = score;
-                timeLeftBonusEl.textContent = timeLeft;
-                bonusPointsEl.textContent = timeBonus;
-                finalScoreEl.textContent = totalScore;
-                messageTextEl.textContent = 'おめでとうございます！👏';
-                overlayEl.classList.add('clear');
-
-                scoreEl.textContent = totalScore;
-            } else {
-                messageTitleEl.textContent = '⏰ タイムアップ！';
-                clearDetailsEl.style.display = 'none';
-                finalScoreEl.textContent = score;
-                messageTextEl.textContent = 'ゲームオーバー... 次回はもっと速く！';
-                overlayEl.classList.add('time-up');
-            }
-
-            overlayEl.style.display = 'block';
-        }
-
-        startBtn.addEventListener('click', () => {
-            initGame();
-            isPlaying = true;
-            boardEl.style.pointerEvents = 'auto';
-            startBtn.disabled = true;
-            startTimer();
-        });
-
-        initGame();
+// 初期表示
+updateLamp();
     </script>
 </body>
 </html>
 ''';
     }
 
-    if (level == 2) {
-      return '''
+    // レベル1: ToDoリスト
+    return '''
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -642,450 +465,27 @@ class _PlayScreenState extends State<PlayScreen> {
 </body>
 </html>
 ''';
-    }
-
-    // レベル1: おみくじ
-    return '''
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>おみくじ</title>
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&display=swap');
-
-      /* === ベース === */
-      *, *::before, *::after { box-sizing: border-box; }
-
-      body {
-        margin: 0;
-        padding: 0;
-        min-height: 100vh;
-        background: linear-gradient(160deg, #fdf6e3 0%, #fbeac8 50%, #f5d9a8 100%);
-        font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 30px 16px 40px;
-        position: relative;
-        overflow-x: hidden;
-      }
-
-      /* === コンテナ === */
-      .container {
-        width: 100%;
-        max-width: 420px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        position: relative;
-        z-index: 1;
-      }
-
-      /* === 鳥居 === */
-      .torii {
-        width: 260px;
-        height: 100px;
-        position: relative;
-        margin-bottom: 12px;
-        flex-shrink: 0;
-      }
-      .torii svg { width: 100%; height: 100%; }
-
-      /* === タイトル === */
-      h1 {
-        font-size: 2.2rem;
-        font-weight: 900;
-        color: #7a2e0e;
-        letter-spacing: 0.3em;
-        margin: 0 0 20px;
-        text-shadow: 1px 1px 0 rgba(255,200,100,0.5);
-      }
-
-      /* === おみくじ筒 === */
-      .omikuji-box {
-        width: 120px;
-        height: 170px;
-        position: relative;
-        margin-bottom: 24px;
-        cursor: pointer;
-      }
-
-      .cylinder-body {
-        width: 100%;
-        height: 100%;
-        border-radius: 50% / 15%;
-        background: linear-gradient(135deg, #c8360a 0%, #9b1c00 40%, #7a1500 100%);
-        box-shadow:
-          inset 4px 0 12px rgba(255,255,255,0.15),
-          inset -4px 0 12px rgba(0,0,0,0.3),
-          0 8px 24px rgba(155,28,0,0.4);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .cylinder-body::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 10%; right: 10%;
-        height: 30%;
-        background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
-        border-radius: 50%;
-      }
-
-      .cylinder-label {
-        writing-mode: vertical-rl;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: #fde68a;
-        letter-spacing: 0.2em;
-        text-shadow: 0 1px 4px rgba(0,0,0,0.5);
-        position: relative;
-        z-index: 1;
-      }
-
-      @keyframes shake {
-        0%,100% { transform: rotate(0deg); }
-        15% { transform: rotate(-8deg); }
-        30% { transform: rotate(8deg); }
-        45% { transform: rotate(-6deg); }
-        60% { transform: rotate(6deg); }
-        75% { transform: rotate(-3deg); }
-        90% { transform: rotate(3deg); }
-      }
-      .omikuji-box.shake { animation: shake 0.6s ease; }
-
-      /* === 短冊ラッパー === */
-      .tanzaku-wrapper {
-        perspective: 600px;
-        margin-bottom: 20px;
-        min-height: 100px;
-      }
-
-      /* === 短冊 === */
-      .tanzaku {
-        width: 80px;
-        min-height: 100px;
-        background: linear-gradient(to bottom, #fffde7, #fff8e1);
-        border: 1px solid #d4b483;
-        border-radius: 4px 4px 8px 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 0;
-        box-shadow:
-          2px 2px 8px rgba(0,0,0,0.15),
-          inset 0 0 12px rgba(255,240,180,0.6);
-        position: relative;
-      }
-
-      .tanzaku::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 50%;
-        transform: translateX(-50%);
-        width: 12px; height: 8px;
-        background: #c8a040;
-        border-radius: 0 0 4px 4px;
-      }
-
-      /* === 結果テキスト === */
-      .result {
-        writing-mode: vertical-rl;
-        font-size: 2.8rem;
-        font-weight: 900;
-        letter-spacing: 0.1em;
-        color: #374151;
-        line-height: 1;
-        transition: color 0.4s;
-      }
-
-      .result.daikichi { color: #b91c1c; }
-      .result.kichi { color: #c2410c; }
-      .result.chukichi { color: #b45309; }
-      .result.shokichi { color: #15803d; }
-      .result.suekichi { color: #1d4ed8; }
-      .result.kyo { color: #6b7280; }
-      .result.daikyo { color: #374151; }
-
-      /* === メッセージ === */
-      .message {
-        color: #5c4a2a;
-        font-size: 1rem;
-        margin-bottom: 24px;
-        min-height: 3em;
-        line-height: 1.8;
-        max-width: 300px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      /* === ボタン === */
-      .draw-btn {
-        padding: 14px 44px;
-        font-size: 1.1rem;
-        font-weight: 700;
-        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
-        color: #fff;
-        background: linear-gradient(to bottom, #dc2626, #b91c1c);
-        border: 2px solid #991b1b;
-        border-radius: 6px;
-        cursor: pointer;
-        box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        letter-spacing: 0.15em;
-        position: relative;
-      }
-
-      .draw-btn::before {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        right: 2px;
-        height: 40%;
-        background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
-        border-radius: 4px 4px 50% 50%;
-        pointer-events: none;
-      }
-
-      .draw-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(185, 28, 28, 0.4);
-      }
-
-      .draw-btn:active {
-        transform: translateY(0);
-        box-shadow: 0 2px 8px rgba(185, 28, 28, 0.3);
-      }
-
-      .draw-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-      }
-
-      /* === 和柄サイド装飾 === */
-      .pattern-left,
-      .pattern-right {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        width: 60px;
-        z-index: 0;
-        opacity: 0.06;
-        pointer-events: none;
-      }
-
-      .pattern-left {
-        left: 0;
-        background-image: repeating-linear-gradient(
-          60deg,
-          #8B4513 0px,
-          #8B4513 1px,
-          transparent 1px,
-          transparent 20px
-        ),
-        repeating-linear-gradient(
-          -60deg,
-          #8B4513 0px,
-          #8B4513 1px,
-          transparent 1px,
-          transparent 20px
-        ),
-        repeating-linear-gradient(
-          0deg,
-          #8B4513 0px,
-          #8B4513 1px,
-          transparent 1px,
-          transparent 20px
-        );
-      }
-
-      .pattern-right {
-        right: 0;
-        background-image:
-          radial-gradient(circle at 50% 100%, transparent 18px, #8B4513 18px, #8B4513 19px, transparent 19px),
-          radial-gradient(circle at 50% 100%, transparent 12px, #8B4513 12px, #8B4513 13px, transparent 13px),
-          radial-gradient(circle at 50% 100%, transparent 6px, #8B4513 6px, #8B4513 7px, transparent 7px);
-        background-size: 40px 20px;
-      }
-
-      /* === レスポンシブ === */
-      @media (max-width: 480px) {
-        .container {
-          padding: 20px;
-        }
-
-        .torii {
-          width: 200px;
-          height: 80px;
-        }
-
-        h1 {
-          font-size: 1.8rem;
-        }
-
-        .omikuji-box {
-          width: 100px;
-          height: 150px;
-        }
-
-        .cylinder-label {
-          font-size: 1.1rem;
-        }
-
-        .result {
-          font-size: 2.2rem;
-        }
-
-        .pattern-left,
-        .pattern-right {
-          display: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>おみくじ</h1>
-
-      <!-- おみくじ筒 -->
-      <div id="omikuji-box" class="omikuji-box">
-        <div class="cylinder-body">
-          <div class="cylinder-label">御神籤</div>
-        </div>
-      </div>
-
-      <!-- 結果表示（短冊風） -->
-      <div class="tanzaku-wrapper">
-        <div class="tanzaku">
-          <p id="result" class="result">？</p>
-        </div>
-      </div>
-
-      <p id="message" class="message">ボタンを押しておみくじを引こう！</p>
-      <button id="draw-btn" class="draw-btn">おみくじを引く</button>
-    </div>
-
-    <!-- 和柄の装飾 -->
-    <div class="pattern-left"></div>
-    <div class="pattern-right"></div>
-
-    <script>
-      const fortunes = [
-        {
-          result: "大吉",
-          className: "daikichi",
-          message: "最高の運勢！何をやってもうまくいく日です！",
-          weight: 10,
-        },
-        {
-          result: "吉",
-          className: "kichi",
-          message: "良い運勢です。積極的に行動しましょう！",
-          weight: 20,
-        },
-        {
-          result: "中吉",
-          className: "chukichi",
-          message: "まずまずの運勢。コツコツ頑張れば吉報あり。",
-          weight: 25,
-        },
-        {
-          result: "小吉",
-          className: "shokichi",
-          message: "小さな幸せが訪れます。見逃さないで！",
-          weight: 20,
-        },
-        {
-          result: "末吉",
-          className: "suekichi",
-          message: "今は静かに待つ時。やがて運が開けます。",
-          weight: 15,
-        },
-        {
-          result: "凶",
-          className: "kyo",
-          message: "慎重に過ごしましょう。無理は禁物です。",
-          weight: 8,
-        },
-        {
-          result: "大凶",
-          className: "daikyo",
-          message: "厄落としのチャンス！ここから上がるのみ！",
-          weight: 2,
-        },
-      ];
-
-      const resultEl = document.getElementById("result");
-      const messageEl = document.getElementById("message");
-      const drawBtn = document.getElementById("draw-btn");
-      const box = document.getElementById("omikuji-box");
-
-      function drawFortune() {
-        const totalWeight = fortunes.reduce((sum, f) => sum + f.weight, 0);
-        let random = Math.random() * totalWeight;
-
-        for (const fortune of fortunes) {
-          random -= fortune.weight;
-          if (random <= 0) {
-            return fortune;
-          }
-        }
-        return fortunes[fortunes.length - 1];
-      }
-
-      drawBtn.addEventListener("click", () => {
-        drawBtn.disabled = true;
-
-        // Reset
-        resultEl.className = "result";
-        resultEl.textContent = "？";
-        messageEl.textContent = "おみくじを振っています...";
-
-        // Shake animation
-        box.classList.remove("shake");
-        void box.offsetWidth; // reflow to restart animation
-        box.classList.add("shake");
-
-        setTimeout(() => {
-          const fortune = drawFortune();
-          resultEl.textContent = fortune.result;
-          resultEl.className = "result " + fortune.className;
-          messageEl.textContent = fortune.message;
-          drawBtn.disabled = false;
-        }, 700);
-      });
-    </script>
-  </body>
-</html>
-''';
   }
 
   // ── ヒントテキスト ──
   List<String> get _hintTexts {
     if (widget.level == 1) {
       return [
-        'ヒント1: おみくじを引いた後は何が表示されている？？',
-        'ヒント2: おみくじの見た目に触れてみよう。',
-        'ヒント3: おみくじの細かい挙動を確認して書き出してみよう。',
+        'ヒント1: 最初に表示される基本的な要素を考えヨ。',
+        'ヒント2: タスクを追加した後どんな動きになるカ？',
+        'ヒント3: リストにある細かい機能はナンダ？',
       ];
     } else if (widget.level == 2) {
       return [
-        'ヒント1: 最初に表示される基本的な要素を考えよう。',
-        'ヒント2: タスクを追加した後どんな動きになるかな？',
-        'ヒント3: リストにある細かい機能は何かな？',
+        'ヒント1: フォントの色をよく確認セヨ',
+        'ヒント2: 色の変わる順番に注目セヨ',
+        'ヒント3: 形は縦向き？？横向き？？',
       ];
     } else {
       return [
-        'ヒント1: このゲームの全体像は何かな？ゲームスタートして実際にやってみよう。',
-        'ヒント2: カードの枚数や並べ方はどうなっている？',
-        'ヒント3: 神経衰弱のロジックを言語化しよう。',
+        'ヒント1: このゲームの全体像はナンダ？ゲームスタートして実際にやってミヨ',
+        'ヒント2: カードの枚数や並べ方はどうなっているカ？',
+        'ヒント3: 神経衰弱のロジックを言語化セヨ。',
       ];
     }
   }
