@@ -5,8 +5,8 @@ class GeminiService {
   late final GenerativeModel _model;
 
   GeminiService() {
-    final apiKey = dotenv.env['GEMINI_API_KEY'];
-    if (apiKey == null || apiKey.isEmpty) {
+    const apiKey = 'AIzaSyDgm5eQSdonhBv9VQLthwaNjH5xofu-2T4';
+    if (apiKey.isEmpty) {
       throw Exception('GEMINI_API_KEY not found or empty in .env');
     }
 
@@ -15,7 +15,7 @@ class GeminiService {
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。
-ユーザーの指示（プロンプト）に従って、美しくモダンなウェブサイトやコンポーネントを生成してください。
+ユーザーの指示（プロンプト）に従って、ウェブサイトやコンポーネントを生成してください。
 
 【出力形式】
 - 必ず、HTML、CSS、JavaScriptをすべて含んだ1つのHTMLファイル形式で出力してください。
