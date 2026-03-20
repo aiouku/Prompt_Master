@@ -796,22 +796,14 @@ updateLamp();
   // ── ヒントテキスト ──
   List<String> get _hintTexts {
     if (widget.level == 1) {
-      return [
-        'ヒント1: 最初に表示される基本的な要素を考えヨ。',
-        'ヒント2: タスクを追加した後どんな動きになるカ？',
-        'ヒント3: リストにある細かい機能はナンダ？',
-      ];
+      return ['最初に表示される基本的な要素を考えヨ。', 'タスクを追加した後どんな動きになるカ？', 'リストにある細かい機能はナンダ？'];
     } else if (widget.level == 2) {
-      return [
-        'ヒント1: フォントの色をよく確認セヨ',
-        'ヒント2: 色の変わる順番に注目セヨ',
-        'ヒント3: 形は縦向き？？横向き？？',
-      ];
+      return ['フォントの色をよく確認セヨ', '色の変わる順番に注目セヨ', '形は縦向き？？横向き？？'];
     } else {
       return [
-        'ヒント1: このゲームの全体像はナンダ？ゲームスタートして実際にやってミヨ',
-        'ヒント2: カードの枚数や並べ方はどうなっているカ？',
-        'ヒント3: 神経衰弱のロジックを言語化セヨ。',
+        'このゲームの全体像はナンダ？ゲームスタートして実際にやってミヨ',
+        'カードの枚数や並べ方はどうなっているカ？',
+        '神経衰弱のロジックを言語化セヨ。',
       ];
     }
   }
@@ -952,14 +944,20 @@ updateLamp();
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  '目標プロダクトを再現セヨ',
-                  style: GoogleFonts.dotGothic16(
-                    fontSize: 18,
-                    color: _playCyan,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '目標プロダクトを再現セヨ',
+                      style: GoogleFonts.dotGothic16(
+                        fontSize: 18,
+                        color: _playCyan,
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   'レベル：$_levelLabel',
                   style: GoogleFonts.dotGothic16(
