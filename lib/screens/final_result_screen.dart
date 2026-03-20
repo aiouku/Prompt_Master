@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/firestore_service.dart';
+import '../services/game_history_service.dart';
 
 class FinalResultScreen extends StatefulWidget {
   final int level;
@@ -10,8 +11,12 @@ class FinalResultScreen extends StatefulWidget {
   final int firstScore;
   final int secondScore;
   final String finalFeedback;
-  final List<String> goodPoints;
-  final List<String> improvementPoints;
+  final String firstFeedback;
+  final List<String> firstGoodPoints;
+  final List<String> firstImprovementPoints;
+  final List<String> secondGoodPoints;
+  final List<String> secondImprovementPoints;
+  final int hintsUsed;
   final String promptDiff;
 
   const FinalResultScreen({
@@ -22,8 +27,12 @@ class FinalResultScreen extends StatefulWidget {
     required this.firstScore,
     required this.secondScore,
     required this.finalFeedback,
-    this.goodPoints = const [],
-    this.improvementPoints = const [],
+    this.firstFeedback = '',
+    this.firstGoodPoints = const [],
+    this.firstImprovementPoints = const [],
+    this.secondGoodPoints = const [],
+    this.secondImprovementPoints = const [],
+    this.hintsUsed = 0,
     this.promptDiff = '',
   });
 
@@ -51,6 +60,26 @@ class _FinalResultScreenState extends State<FinalResultScreen>
     _firstScore = widget.firstScore;
     _secondScore = widget.secondScore;
     _finalFeedback = widget.finalFeedback;
+
+    // ゲーム履歴を保存（fire-and-forget）
+    final bestScore = _secondScore >= _firstScore ? _secondScore : _firstScore;
+    GameHistoryService().saveGameHistory(GameHistoryData(
+      level: widget.level,
+      attempts: 2,
+      firstPrompt: widget.firstPrompt,
+      firstScore: _firstScore,
+      firstFeedback: widget.firstFeedback,
+      firstGoodPoints: widget.firstGoodPoints,
+      firstImprovementPoints: widget.firstImprovementPoints,
+      secondPrompt: widget.secondPrompt,
+      secondScore: _secondScore,
+      secondFeedback: widget.finalFeedback,
+      secondGoodPoints: widget.secondGoodPoints,
+      secondImprovementPoints: widget.secondImprovementPoints,
+      bestScore: bestScore,
+      scoreDelta: _secondScore - _firstScore,
+      hintsUsed: widget.hintsUsed,
+    ));
 
     _scoreAnimController = AnimationController(
       duration: const Duration(milliseconds: 1500),
@@ -626,7 +655,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
 
   // ── プロンプト校正レポート ──
   Widget _buildPromptReport() {
-    if (widget.goodPoints.isEmpty && widget.improvementPoints.isEmpty && widget.promptDiff.isEmpty) {
+    if (widget.secondGoodPoints.isEmpty && widget.secondImprovementPoints.isEmpty && widget.promptDiff.isEmpty) {
       return const SizedBox.shrink();
     }
     return Container(
@@ -668,7 +697,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (widget.goodPoints.isNotEmpty)
+                if (widget.secondGoodPoints.isNotEmpty)
                   _buildReportSection(
                     label: 'Good ✅',
                     labelColor: AppTheme.levelEasy,
@@ -677,7 +706,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                     icon: Icons.check_circle_outline,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: widget.goodPoints.map((point) => Padding(
+                      children: widget.secondGoodPoints.map((point) => Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -689,7 +718,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                       )).toList(),
                     ),
                   ),
-                if (widget.improvementPoints.isNotEmpty) ...[
+                if (widget.secondImprovementPoints.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   _buildReportSection(
                     label: 'More 💡',
@@ -699,7 +728,7 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                     icon: Icons.tips_and_updates_outlined,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: widget.improvementPoints.map((point) => Padding(
+                      children: widget.secondImprovementPoints.map((point) => Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,

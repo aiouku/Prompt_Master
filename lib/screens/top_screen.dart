@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../services/auth_service.dart';
 import 'level_select_screen.dart';
 import 'ranking_screen.dart';
 import 'rules_screen.dart';
+import 'history_screen.dart';
 
 class TopScreen extends StatelessWidget {
   const TopScreen({super.key});
@@ -56,7 +58,37 @@ class TopScreen extends StatelessWidget {
                         color: AppTheme.textMedium,
                       ),
                     ),
-                    const SizedBox(height: 48),
+                    const SizedBox(height: 32),
+                    // ── ログアウト & 学習きろくボタン ──
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HistoryScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.history, size: 18),
+                          label: const Text('学習きろく'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.textMedium,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => AuthService().logout(),
+                          icon: const Icon(Icons.logout, size: 18),
+                          label: const Text('ログアウト'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.textMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     // ── 2×2 メニューグリッド ──
                     GridView.count(
                       crossAxisCount: 2,

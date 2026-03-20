@@ -12,6 +12,10 @@ class PlayScreen extends StatefulWidget {
   final int attempt;
   final String? firstPrompt;
   final int? firstScore;
+  final String? firstFeedback;
+  final List<String>? firstGoodPoints;
+  final List<String>? firstImprovementPoints;
+  final int? firstHintsUsed;
 
   const PlayScreen({
     super.key,
@@ -19,6 +23,10 @@ class PlayScreen extends StatefulWidget {
     this.attempt = 1,
     this.firstPrompt,
     this.firstScore,
+    this.firstFeedback,
+    this.firstGoodPoints,
+    this.firstImprovementPoints,
+    this.firstHintsUsed,
   });
 
   @override
@@ -1661,8 +1669,8 @@ class _PlayScreenState extends State<PlayScreen> {
                                   score: _currentScore,
                                   feedback: _scoringResult?.feedback ?? '',
                                   goodPoints: _scoringResult?.goodPoints ?? [],
-                                  improvementPoints:
-                                      _scoringResult?.improvementPoints ?? [],
+                                  improvementPoints: _scoringResult?.improvementPoints ?? [],
+                                  hintsUsed: _hintsUsed,
                                 ),
                               ),
                             );
@@ -1676,12 +1684,13 @@ class _PlayScreenState extends State<PlayScreen> {
                                   secondPrompt: _promptController.text,
                                   firstScore: widget.firstScore ?? 0,
                                   secondScore: _currentScore,
-                                  finalFeedback:
-                                      _scoringResult?.feedback ??
-                                      '2回目の挑戦が完了しました。',
-                                  goodPoints: _scoringResult?.goodPoints ?? [],
-                                  improvementPoints:
-                                      _scoringResult?.improvementPoints ?? [],
+                                  finalFeedback: _scoringResult?.feedback ?? '2回目の挑戦が完了しました。',
+                                  firstFeedback: widget.firstFeedback ?? '',
+                                  firstGoodPoints: widget.firstGoodPoints ?? [],
+                                  firstImprovementPoints: widget.firstImprovementPoints ?? [],
+                                  secondGoodPoints: _scoringResult?.goodPoints ?? [],
+                                  secondImprovementPoints: _scoringResult?.improvementPoints ?? [],
+                                  hintsUsed: (widget.firstHintsUsed ?? 0) + _hintsUsed,
                                   promptDiff: _scoringResult?.promptDiff ?? '',
                                 ),
                               ),
