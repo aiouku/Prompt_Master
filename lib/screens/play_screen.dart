@@ -1724,6 +1724,8 @@ class _PlayScreenState extends State<PlayScreen> {
         goodPoints: _scoringResult?.goodPoints ?? [],
         improvementPoints: _scoringResult?.improvementPoints ?? [],
         hintsUsed: _hintsUsed,
+        targetHtml: _targetHtml,
+        generatedHtml: _generatedHtml,
       )));
     } else {
       Navigator.push(context, MaterialPageRoute(builder: (context) => FinalResultScreen(
@@ -1740,6 +1742,8 @@ class _PlayScreenState extends State<PlayScreen> {
         secondImprovementPoints: _scoringResult?.improvementPoints ?? [],
         hintsUsed: (widget.firstHintsUsed ?? 0) + _hintsUsed,
         promptDiff: _scoringResult?.promptDiff ?? '',
+        targetHtml: _targetHtml,
+        generatedHtml: _generatedHtml,
       )));
     }
   }
