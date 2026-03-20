@@ -1085,7 +1085,7 @@ class _PlayScreenState extends State<PlayScreen> {
     if (widget.level == 1) {
       return [
         'ヒント1: おみくじを引いた後は何が表示されている？？',
-        'ヒント2: おみくじの見た目に見た目に触れてみよう。',
+        'ヒント2: おみくじの見た目に触れてみよう。',
         'ヒント3: おみくじの細かい挙動を確認して書き出してみよう。',
       ];
     } else if (widget.level == 2) {
