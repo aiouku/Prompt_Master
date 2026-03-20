@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme.dart';
 
 const _bgColor = Color(0xFF0A0A1A);
 const _cardBg = Color(0xFF0F0F2A);
@@ -52,37 +53,61 @@ class RulesScreen extends StatelessWidget {
       title: '最終スコアを確認セヨ！',
       description: '最終結果画面でスコアを確認セヨ。\nどれだけ完璧に再現できるか試セ！',
     ),
+    _StepData(
+      number: '⑦',
+      icon: Icons.leaderboard_rounded,
+      color: Color(0xFF00BFFF),
+      title: 'ランキング登録',
+      description: '自慢のスコアをランキングに登録して、\n世界中のプレイヤーと競い合おう！',
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
-        backgroundColor: _bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _colorCyan),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'あそびかた',
-          style: GoogleFonts.dotGothic16(fontSize: 20, color: _colorCyan),
-        ),
-        centerTitle: true,
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(color: Color(0xFF2A2A4A), height: 1, thickness: 1),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── ヘッダー ──
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.accentNormal, width: 1.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: AppTheme.accentNormal,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    'アソビカタ',
+                    style: GoogleFonts.dotGothic16(fontSize: 20, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Color(0xFF2A2A4A), thickness: 1),
+            // ── コンテンツ ──
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                 // ヘッダー
                 Container(
                   width: double.infinity,
@@ -233,6 +258,10 @@ class RulesScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+            ),
+          ],
         ),
       ),
     );
