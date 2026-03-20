@@ -1199,7 +1199,7 @@ class _PlayScreenState extends State<PlayScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'プロンプトを推測セヨ',
+                '目標プロダクトを再現セヨ',
                 style: GoogleFonts.dotGothic16(fontSize: 18, color: _playCyan),
               ),
             ),

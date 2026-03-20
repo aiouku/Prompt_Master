@@ -65,21 +65,21 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
       level: 1,
       number: '01',
       label: 'カンタン',
-      description: 'シンプルなプロンプトを推測セヨ！',
+      description: 'シンプルなプロダクトを再現セヨ！',
       color: AppTheme.accentEasy,
     ),
     _LevelInfo(
       level: 2,
       number: '02',
       label: 'フツウ',
-      description: '少し複雑な指示を推測セヨ！',
+      description: '少し複雑なプロダクトを再現セヨ！',
       color: AppTheme.accentNormal,
     ),
     _LevelInfo(
       level: 3,
       number: '03',
       label: 'ムズカシイ',
-      description: '高度なプロンプトを完全解読セヨ！',
+      description: '高度なプロダクトに挑戦セヨ！',
       color: AppTheme.accentHard,
     ),
   ];
@@ -177,12 +177,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
                 height: 56,
                 child: ElevatedButton(
                   onPressed: _selectedLevel != null
-                      ? () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PlayScreen(level: _selectedLevel!),
-                            ),
-                          )
+                      ? () => _showStartConfirmation(context, _selectedLevel!)
                       : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.accentPurple,
@@ -207,6 +202,122 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showStartConfirmation(BuildContext context, int level) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          width: 400,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: _cardBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppTheme.accentPurple, width: 2),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'チュウイジコウ',
+                style: GoogleFonts.dotGothic16(
+                  fontSize: 20,
+                  color: AppTheme.accentPurple,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Divider(color: Colors.white12, thickness: 1),
+              const SizedBox(height: 16),
+              _buildPrecautionItem('ヒントを使うと減点になるゾ'),
+              _buildPrecautionItem('1回目プロダクト生成後にフィードバックがあり、それを受けて再度挑戦できるヨ'),
+              _buildPrecautionItem('1回目は120秒の時間制限あり、2回目は時間制限なしダヨ'),
+              _buildPrecautionItem('まずは目標プロダクトを自分で触ってみてどんなプロダクトなのか確認セヨ！'),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.white24),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text(
+                        'モドル',
+                        style: GoogleFonts.dotGothic16(color: Colors.white54, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PlayScreen(level: level),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.accentPurple,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        'カイシ',
+                        style: GoogleFonts.dotGothic16(color: Colors.white, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrecautionItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: AppTheme.accentPurple,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: GoogleFonts.dotGothic16(
+                color: Colors.white,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
