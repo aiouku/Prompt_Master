@@ -14,40 +14,29 @@ class TopScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.darkBg,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600), // 横幅を広く
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // ── タイトルエリア ──
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    decoration: BoxDecoration(
-                      color: AppTheme.darkCardBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppTheme.accentPurple.withValues(alpha: 0.5),
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
+        child: Stack(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // ── タイトルエリア (枠を削除) ──
+                    Column(
                       children: [
-                        // ── 脳みそアイコン（2倍の大きさに変更 & ネオンエフェクト調整） ──
+                        // ── 脳みそアイコン（ネオンエフェクト） ──
                         Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             boxShadow: [
-                              // ネオンの外側の光
                               BoxShadow(
                                 color: AppTheme.accentPurple.withValues(alpha: 0.3),
                                 blurRadius: 60,
                                 spreadRadius: 20,
                               ),
-                              // ネオンの内側の強い光
                               BoxShadow(
                                 color: AppTheme.accentPurple.withValues(alpha: 0.6),
                                 blurRadius: 30,
@@ -72,7 +61,7 @@ class TopScreen extends StatelessWidget {
                               TextSpan(
                                 text: 'プ',
                                 style: TextStyle(
-                                  fontSize: 56,
+                                  fontSize: 65,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.accentPurple,
                                   shadows: [
@@ -95,95 +84,82 @@ class TopScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  // ── ログアウト & 学習きろくボタン ──
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => HistoryScreen(),
+                    const SizedBox(height: 56),
+                    // ── メニューエリア (3つ横並び) ──                      
+                    Row(
+                        children: [
+                          // プレイ
+                          Expanded(
+                            child: _MenuButton(
+                              label: 'プレイ',
+                              icon: Icons.play_arrow_rounded,
+                              color: AppTheme.accentNormal,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const LevelSelectScreen(),
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.history, size: 18),
-                        label: const Text('学習きろく'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white54,
-                        ),
+                          ),
+                          const SizedBox(width: 12),
+                          // ランキング
+                          Expanded(
+                            child: _MenuButton(
+                              label: 'ランキング',
+                              icon: Icons.emoji_events_outlined,
+                              color: Colors.yellow,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const RankingScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          // 学習記録
+                          Expanded(
+                            child: _MenuButton(
+                              label: '学習記録',
+                              icon: Icons.history_edu,
+                              color: AppTheme.ruleColor,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => HistoryScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                      TextButton.icon(
-                        onPressed: () => AuthService().logout(),
-                        icon: const Icon(Icons.logout, size: 18),
-                        label: const Text('ログアウト'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white54,
-                        ),
-                      ),
+                      const SizedBox(height: 32),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  // ── メニューエリア (横並び) ──
-                  Row(
-                    children: [
-                      // プレイ
-                      Expanded(
-                        child: _MenuButton(
-                          label: 'プレイ',
-                          icon: Icons.play_arrow_rounded,
-                          color: AppTheme.accentNormal,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const LevelSelectScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      // ランキング
-                      Expanded(
-                        child: _MenuButton(
-                          label: 'ランキング',
-                          icon: Icons.emoji_events_outlined,
-                          color: Colors.yellow,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const RankingScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  // ── ルール ──
-                  // GestureDetector(
-                  //   onTap: () => Navigator.push(
-                  //     context,
-                  //     MaterialPageRoute(builder: (_) => const RulesScreen()),
-                  //   ),
-                  //   child: Text(
-                  //     'ルールヲミル →',
-                  //     style: GoogleFonts.dotGothic16(
-                  //       fontSize: 14,
-                  //       color: Colors.white54,
-                  //     ),
-                  //   ),
-                  // ),
-                ],
+                ),
               ),
             ),
-          ),
+            // ── ログアウトボタン (右上) ──
+            Positioned(
+              top: 16,
+              right: 16,
+              child: TextButton.icon(
+                onPressed: () => AuthService().logout(),
+                icon: const Icon(Icons.logout, size: 18),
+                label: const Text('ログアウト'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white54,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -236,12 +212,12 @@ class _MenuButtonState extends State<_MenuButton> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(widget.icon, size: 60, color: widget.color), // アイコンも少し大きく
+              Icon(widget.icon, size: 40, color: widget.color),
               const SizedBox(height: 12),
               Text(
                 widget.label,
                 style: GoogleFonts.dotGothic16(
-                  fontSize: 20, // テキストも少し大きく
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: widget.color,
                 ),
