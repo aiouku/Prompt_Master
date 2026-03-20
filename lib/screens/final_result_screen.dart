@@ -144,8 +144,6 @@ class _FinalResultScreenState extends State<FinalResultScreen>
 
   // ── ヘッダー ──
   Widget _buildHeader() {
-    final diff = _secondScore - _firstScore;
-    final isUp = diff >= 0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: Row(
@@ -160,19 +158,6 @@ class _FinalResultScreenState extends State<FinalResultScreen>
             style: GoogleFonts.dotGothic16(fontSize: 18, color: _fbCyan),
           ),
           const Spacer(),
-          Icon(
-            isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            size: 16,
-            color: isUp ? AppTheme.levelEasy : AppTheme.levelHard,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            isUp ? '+$diff pt' : '$diff pt',
-            style: GoogleFonts.dotGothic16(
-              fontSize: 13,
-              color: isUp ? AppTheme.levelEasy : AppTheme.levelHard,
-            ),
-          ),
         ],
       ),
     );
@@ -201,29 +186,8 @@ class _FinalResultScreenState extends State<FinalResultScreen>
               ),
               const SizedBox(width: 12),
               _buildMiniGauge('2回目', v2, c2),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '2回目スコア',
-                      style: GoogleFonts.dotGothic16(fontSize: 9, color: Colors.white38),
-                    ),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(
-                        value: v2 / 100,
-                        backgroundColor: const Color(0xFF2A2A4A),
-                        color: c2,
-                        minHeight: 6,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const Spacer(),
+              _buildDiffBadge(),
             ],
           ),
         );
@@ -256,6 +220,44 @@ class _FinalResultScreenState extends State<FinalResultScreen>
         const SizedBox(height: 2),
         Text(label, style: GoogleFonts.dotGothic16(fontSize: 9, color: Colors.white38)),
       ],
+    );
+  }
+
+  // ── 差分バッジ ──
+  Widget _buildDiffBadge() {
+    final diff = _secondScore - _firstScore;
+    final isUp = diff > 0;
+    final isFlat = diff == 0;
+    final color = isUp ? AppTheme.levelEasy : (isFlat ? Colors.white38 : AppTheme.levelHard);
+    final label = isUp ? '+$diff pt' : (isFlat ? '±0 pt' : '$diff pt');
+    final icon = isUp ? Icons.arrow_upward_rounded : (isFlat ? Icons.remove_rounded : Icons.arrow_downward_rounded);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: GoogleFonts.dotGothic16(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          Text(
+            '差分',
+            style: GoogleFonts.dotGothic16(fontSize: 9, color: color.withValues(alpha: 0.7)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -383,7 +385,6 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                   : HtmlPreview(
                       htmlContent: html,
                       viewId: viewId,
-                      interactive: false,
                     ),
             ),
           ),
@@ -788,6 +789,9 @@ class _FinalResultScreenState extends State<FinalResultScreen>
                   decoration: InputDecoration(
                     hintText: 'ニックネーム',
                     hintStyle: const TextStyle(color: Colors.white38),
+                    filled: true,
+                    fillColor: const Color(0xFF0F0F2A),
+                    counterStyle: const TextStyle(color: Colors.white38),
                     enabledBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: Color(0xFF2A2A4A)),
                     ),

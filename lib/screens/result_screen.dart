@@ -121,10 +121,6 @@ class _ResultScreenState extends State<ResultScreen>
             style: GoogleFonts.dotGothic16(fontSize: 18, color: _fbCyan),
           ),
           const Spacer(),
-          Text(
-            _scoreLabel,
-            style: GoogleFonts.dotGothic16(fontSize: 12, color: _scoreColor),
-          ),
         ],
       ),
     );
@@ -321,7 +317,6 @@ class _ResultScreenState extends State<ResultScreen>
                   : HtmlPreview(
                       htmlContent: html,
                       viewId: viewId,
-                      interactive: false,
                     ),
             ),
           ),
@@ -380,13 +375,7 @@ class _ResultScreenState extends State<ResultScreen>
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                Text('Good ✅', style: GoogleFonts.dotGothic16(fontSize: 10, color: AppTheme.levelEasy)),
-                const SizedBox(width: 16),
-                Text('More 💡', style: GoogleFonts.dotGothic16(fontSize: 10, color: Colors.orange)),
-              ],
-            ),
+            child: Text('プロンプト校正', style: GoogleFonts.dotGothic16(fontSize: 10, color: _fbCyan)),
           ),
           Expanded(
             child: SingleChildScrollView(
