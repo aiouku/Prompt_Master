@@ -7,12 +7,14 @@ class ScoringResult {
   final String feedback;
   final List<String> goodPoints;
   final List<String> improvementPoints;
+  final String promptDiff;
 
   ScoringResult({
     required this.score,
     required this.feedback,
     required this.goodPoints,
     required this.improvementPoints,
+    required this.promptDiff,
   });
 
   factory ScoringResult.fromJson(Map<String, dynamic> json) {
@@ -31,11 +33,14 @@ class ScoringResult {
             .toList() ??
         ['評価を取得できませんでした'];
 
+    final promptDiff = json['promptDiff'] as String? ?? '';
+
     return ScoringResult(
       score: score,
       feedback: feedback,
       goodPoints: goodPoints,
       improvementPoints: improvementPoints,
+      promptDiff: promptDiff,
     );
   }
 
@@ -45,6 +50,7 @@ class ScoringResult {
       feedback: 'スコアの計算中にエラーが発生しました。デフォルトのスコアを表示しています。',
       goodPoints: ['プロンプトが送信されました'],
       improvementPoints: ['もう一度お試しください'],
+      promptDiff: '',
     );
   }
 }
@@ -81,7 +87,8 @@ class ScoringService {
   "score": <合計スコア (0-100の整数)>,
   "feedback": "<総合フィードバック（2-3文）>",
   "goodPoints": ["<良かった点1>", "<良かった点2>"],
-  "improvementPoints": ["<改善ポイント1>", "<改善ポイント2>"]
+  "improvementPoints": ["<改善ポイント1>", "<改善ポイント2>"],
+  "promptDiff": "<ユーザーのプロンプトをインライン差分形式で表した文字列。変更は最小限（1〜2箇所）にとどめ、目標の答えを直接与えない。削除・置換する部分は[-削除テキスト-]で囲み、追加する部分は{+追加テキスト+}で囲む。変更のない部分はそのまま残す。例：『追加[-だけ-]{+と削除+}ができるToDoリストを{+シンプルに+}作成して』>"
 }
 '''),
       generationConfig: GenerationConfig(

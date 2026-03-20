@@ -18,6 +18,10 @@ class PlayScreen extends StatefulWidget {
   final int attempt;
   final String? firstPrompt;
   final int? firstScore;
+  final String? firstFeedback;
+  final List<String>? firstGoodPoints;
+  final List<String>? firstImprovementPoints;
+  final int? firstHintsUsed;
 
   const PlayScreen({
     super.key,
@@ -25,6 +29,10 @@ class PlayScreen extends StatefulWidget {
     this.attempt = 1,
     this.firstPrompt,
     this.firstScore,
+    this.firstFeedback,
+    this.firstGoodPoints,
+    this.firstImprovementPoints,
+    this.firstHintsUsed,
   });
 
   @override
@@ -37,7 +45,6 @@ class _PlayScreenState extends State<PlayScreen> {
   // final int _totalRounds = 5;
   int _hintsUsed = 0;
   final int _maxHints = 3;
-  bool _showHint = false;
   bool _hasSubmitted = false;
   bool _isLoading = false;
   bool _isScoring = false;
@@ -64,7 +71,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void initState() {
     super.initState();
     _targetHtml = _getSampleHtml(widget.level);
-    _startCountdown();
+    if (widget.attempt == 1) _startCountdown();
   }
 
   void _startCountdown() {
@@ -99,9 +106,7 @@ class _PlayScreenState extends State<PlayScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.popUntil(context, (route) => route.isFirst);
             },
             child: Text('終了する', style: TextStyle(color: AppTheme.levelHard)),
           ),
@@ -1086,8 +1091,8 @@ class _PlayScreenState extends State<PlayScreen> {
     } else if (widget.level == 2) {
       return [
         'ヒント1: 最初に表示される基本的な要素を考えよう。',
-        'ヒント2: タスクを追加した後の動きを考えよう。',
-        'ヒント3: リストにある細かい機能を考えよう。',
+        'ヒント2: タスクを追加した後どんな動きになるかな？',
+        'ヒント3: リストにある細かい機能は何かな？',
       ];
     } else {
       return [
@@ -1169,7 +1174,11 @@ class _PlayScreenState extends State<PlayScreen> {
       _stopProgressTimer();
       setState(() { _hasSubmitted = true; _isLoading = false; _isScoring = true; _generatedHtml = generatedHtml; });
       final scoringResult = await _scoringService.scoreHtml(targetHtml: _targetHtml, generatedHtml: generatedHtml, userPrompt: promptText);
-      if (mounted) setState(() { _scoringResult = scoringResult; _currentScore = scoringResult.score; _isScoring = false; });
+      if (mounted) {
+        final hintPenalty = _hintsUsed * 5;
+        final adjustedScore = (scoringResult.score - hintPenalty).clamp(0, 100);
+        setState(() { _scoringResult = scoringResult; _currentScore = adjustedScore; _isScoring = false; });
+      }
     } catch (e) {
       _stopProgressTimer();
       setState(() { _isLoading = false; _progressPercent = 0.0; _errorMessage = e.toString().replaceFirst('Exception: ', ''); });
@@ -1247,6 +1256,7 @@ class _PlayScreenState extends State<PlayScreen> {
             ],
           );
         } else {
+          // モバイル表示: 切り替えスイッチを導入
           return Column(
             children: [
               Expanded(
@@ -1660,19 +1670,45 @@ class _PlayScreenState extends State<PlayScreen> {
 
   // ── タイマーバッジ ──
   Widget _buildTimerBadge() {
-    if (_hasSubmitted) return const SizedBox.shrink();
-    final Color timerColor = _remainingSeconds <= 10 ? Colors.red
-        : _remainingSeconds <= 30 ? Colors.orange : _playCyan;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.timer_outlined, size: 16, color: timerColor),
-        const SizedBox(width: 4),
-        Text(
-          '$_remainingSeconds秒',
-          style: GoogleFonts.dotGothic16(fontSize: 14, color: timerColor),
-        ),
-      ],
+    if (_hasSubmitted || widget.attempt == 2) return const SizedBox.shrink();
+
+    final Color timerColor;
+    if (_remainingSeconds <= 10) {
+      timerColor = Colors.red;
+    } else if (_remainingSeconds <= 30) {
+      timerColor = Colors.orange;
+    } else {
+      timerColor = _playCyan;
+    }
+
+    final minutes = _remainingSeconds ~/ 60;
+    final seconds = _remainingSeconds % 60;
+    final timeText = '$minutes:${seconds.toString().padLeft(2, '0')}';
+
+    return Container(
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: timerColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: timerColor.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.timer_outlined, size: 14, color: timerColor),
+          const SizedBox(width: 4),
+          Text(
+            timeText,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: timerColor,
+              fontFamily: 'monospace',
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1683,10 +1719,11 @@ class _PlayScreenState extends State<PlayScreen> {
         level: widget.level,
         prompt: _promptController.text,
         attempt: widget.attempt,
-        score: _scoringResult?.score ?? _currentScore,
+        score: _currentScore,
         feedback: _scoringResult?.feedback ?? '',
         goodPoints: _scoringResult?.goodPoints ?? [],
         improvementPoints: _scoringResult?.improvementPoints ?? [],
+        hintsUsed: _hintsUsed,
       )));
     } else {
       Navigator.push(context, MaterialPageRoute(builder: (context) => FinalResultScreen(
@@ -1694,8 +1731,15 @@ class _PlayScreenState extends State<PlayScreen> {
         firstPrompt: widget.firstPrompt ?? '',
         secondPrompt: _promptController.text,
         firstScore: widget.firstScore ?? 0,
-        secondScore: _scoringResult?.score ?? _currentScore,
+        secondScore: _currentScore,
         finalFeedback: _scoringResult?.feedback ?? '2回目の挑戦が完了しました。',
+        firstFeedback: widget.firstFeedback ?? '',
+        firstGoodPoints: widget.firstGoodPoints ?? [],
+        firstImprovementPoints: widget.firstImprovementPoints ?? [],
+        secondGoodPoints: _scoringResult?.goodPoints ?? [],
+        secondImprovementPoints: _scoringResult?.improvementPoints ?? [],
+        hintsUsed: (widget.firstHintsUsed ?? 0) + _hintsUsed,
+        promptDiff: _scoringResult?.promptDiff ?? '',
       )));
     }
   }
@@ -1718,14 +1762,9 @@ class _PlayScreenState extends State<PlayScreen> {
           ),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.popUntil(context, (route) => route.isFirst);
             },
-            child: Text(
-              '終了する',
-              style: TextStyle(color: AppTheme.levelHard),
-            ),
+            child: Text('終了する', style: TextStyle(color: AppTheme.levelHard)),
           ),
         ],
       ),

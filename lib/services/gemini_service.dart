@@ -11,7 +11,7 @@ class GeminiService {
     }
 
     _model = GenerativeModel(
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.5-flash',
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。
@@ -24,7 +24,7 @@ class GeminiService {
 - 必ず `<!DOCTYPE html>` から開始してください。
 
 【デザイン要件】
-- モダンでレスポンシブなデザインにしてください。
+- レスポンシブなデザインにしてください。
 - 必要に応じて、Google FontsやFont AwesomeなどのCDNを利用しても構いません。
 - bodyには必ず `overflow: auto;` を設定し、コンテンツが縦にスクロールできるようにしてください。`overflow: hidden` は使用しないでください。
 '''),

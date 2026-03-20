@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../services/game_history_service.dart';
 import 'play_screen.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -11,6 +12,7 @@ class ResultScreen extends StatefulWidget {
   final String feedback;
   final List<String> goodPoints;
   final List<String> improvementPoints;
+  final int hintsUsed;
 
   const ResultScreen({
     super.key,
@@ -21,6 +23,7 @@ class ResultScreen extends StatefulWidget {
     required this.feedback,
     required this.goodPoints,
     required this.improvementPoints,
+    this.hintsUsed = 0,
   });
 
   @override
@@ -97,33 +100,17 @@ class _ResultScreenState extends State<ResultScreen>
           children: [
             // ── スコアゲージ ──
             _buildScoreGauge(),
-            const SizedBox(height: 28),
-            // ── フィードバックカード ──
+            const SizedBox(height: 20),
+            // ── フィードバック概要 ──
             FadeTransition(
               opacity: _fadeAnimation,
               child: _buildFeedbackCard(),
             ),
-            const SizedBox(height: 16),
-            // ── 良い点 ──
+            const SizedBox(height: 20),
+            // ── プロンプトレポート ──
             FadeTransition(
               opacity: _fadeAnimation,
-              child: _buildPointsCard(
-                title: '良かった点',
-                icon: Icons.check_circle_outline,
-                color: AppTheme.levelEasy,
-                points: _goodPoints,
-              ),
-            ),
-            const SizedBox(height: 12),
-            // ── 改善点 ──
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: _buildPointsCard(
-                title: '改善ポイント',
-                icon: Icons.tips_and_updates_outlined,
-                color: AppTheme.rankingColor,
-                points: _improvementPoints,
-              ),
+              child: _buildPromptReport(),
             ),
             const SizedBox(height: 32),
             // ── もう一度挑戦ボタン ──
@@ -263,61 +250,161 @@ class _ResultScreenState extends State<ResultScreen>
     );
   }
 
-  // ── ポイントカード（良い点 / 改善点） ──
-  Widget _buildPointsCard({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required List<String> points,
-  }) {
+  // ── プロンプトレポート（元プロンプト・Good・More・改善版） ──
+  Widget _buildPromptReport() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
+        color: AppTheme.surfaceWhite,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+          // ヘッダー
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryPurple.withValues(alpha: 0.07),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.rate_review_outlined, size: 20, color: AppTheme.primaryPurple),
+                const SizedBox(width: 8),
+                const Text(
+                  'プロンプト校正レポート',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryPurple,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          ...points.map((point) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('• ',
-                        style: TextStyle(fontSize: 14, color: color)),
-                    Expanded(
-                      child: Text(
-                        point,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textMedium,
-                          height: 1.4,
-                        ),
-                      ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 元のプロンプト
+                _buildReportSection(
+                  label: '元のプロンプト',
+                  labelColor: AppTheme.textMedium,
+                  backgroundColor: Colors.grey.shade50,
+                  borderColor: Colors.grey.shade300,
+                  icon: Icons.edit_note_rounded,
+                  child: Text(
+                    widget.prompt,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.textDark,
+                      height: 1.6,
                     ),
-                  ],
+                  ),
                 ),
-              )),
+                const SizedBox(height: 12),
+                // Good
+                _buildReportSection(
+                  label: 'Good ✅',
+                  labelColor: AppTheme.levelEasy,
+                  backgroundColor: AppTheme.levelEasy.withValues(alpha: 0.05),
+                  borderColor: AppTheme.levelEasy.withValues(alpha: 0.25),
+                  icon: Icons.check_circle_outline,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: _goodPoints.map((point) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('• ', style: TextStyle(color: AppTheme.levelEasy, fontSize: 13)),
+                          Expanded(
+                            child: Text(point, style: const TextStyle(fontSize: 13, color: AppTheme.textMedium, height: 1.4)),
+                          ),
+                        ],
+                      ),
+                    )).toList(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // More
+                _buildReportSection(
+                  label: 'More 💡',
+                  labelColor: Colors.orange.shade700,
+                  backgroundColor: Colors.orange.withValues(alpha: 0.05),
+                  borderColor: Colors.orange.withValues(alpha: 0.25),
+                  icon: Icons.tips_and_updates_outlined,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: _improvementPoints.map((point) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('• ', style: TextStyle(color: Colors.orange.shade700, fontSize: 13)),
+                          Expanded(
+                            child: Text(point, style: const TextStyle(fontSize: 13, color: AppTheme.textMedium, height: 1.4)),
+                          ),
+                        ],
+                      ),
+                    )).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildReportSection({
+    required String label,
+    required Color labelColor,
+    required Color backgroundColor,
+    required Color borderColor,
+    required IconData icon,
+    required Widget child,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 15, color: labelColor),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: labelColor,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: borderColor),
+          ),
+          child: child,
+        ),
+      ],
     );
   }
 
@@ -336,6 +423,10 @@ class _ResultScreenState extends State<ResultScreen>
                 attempt: 2,
                 firstPrompt: widget.prompt,
                 firstScore: widget.score,
+                firstFeedback: widget.feedback,
+                firstGoodPoints: widget.goodPoints,
+                firstImprovementPoints: widget.improvementPoints,
+                firstHintsUsed: widget.hintsUsed,
               ),
             ),
           );
@@ -365,6 +456,17 @@ class _ResultScreenState extends State<ResultScreen>
       height: 52,
       child: OutlinedButton.icon(
         onPressed: () {
+          GameHistoryService().saveGameHistory(GameHistoryData(
+            level: widget.level,
+            attempts: 1,
+            firstPrompt: widget.prompt,
+            firstScore: widget.score,
+            firstFeedback: widget.feedback,
+            firstGoodPoints: widget.goodPoints,
+            firstImprovementPoints: widget.improvementPoints,
+            bestScore: widget.score,
+            hintsUsed: widget.hintsUsed,
+          ));
           Navigator.of(context).popUntil((route) => route.isFirst);
         },
         icon: const Icon(Icons.home_rounded),
@@ -433,3 +535,4 @@ class _ScoreGaugePainter extends CustomPainter {
     return oldDelegate.score != score || oldDelegate.color != color;
   }
 }
+

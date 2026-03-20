@@ -52,7 +52,7 @@ class RulesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
+      backgroundColor: AppTheme.darkBg,
       appBar: AppBar(
         title: const Text('あそびかた'),
         backgroundColor: AppTheme.surfaceWhite,
