@@ -65,14 +65,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 32),
-                      decoration: BoxDecoration(
-                        color: AppTheme.darkCardBg,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppTheme.accentPurple.withValues(alpha: 0.5),
-                          width: 1,
-                        ),
-                      ),
                       child: Column(
                         children: [
                           // ── 脳みそアイコン ──
@@ -81,12 +73,16 @@ class _LoginScreenState extends State<LoginScreen> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                                  color: AppTheme.accentPurple.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   blurRadius: 60,
                                   spreadRadius: 20,
                                 ),
                                 BoxShadow(
-                                  color: AppTheme.accentPurple.withValues(alpha: 0.6),
+                                  color: AppTheme.accentPurple.withValues(
+                                    alpha: 0.6,
+                                  ),
                                   blurRadius: 30,
                                   spreadRadius: 5,
                                 ),
@@ -142,20 +138,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: InputDecoration(
                         labelText: 'ユーザー名',
                         labelStyle: const TextStyle(color: Colors.white54),
-                        prefixIcon: const Icon(Icons.person_outline, color: Colors.white54),
+                        prefixIcon: const Icon(
+                          Icons.person_outline,
+                          color: Colors.white54,
+                        ),
                         filled: true,
                         fillColor: AppTheme.darkCardBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                          borderSide: BorderSide(
+                            color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                          borderSide: BorderSide(
+                            color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppTheme.accentPurple, width: 2),
+                          borderSide: const BorderSide(
+                            color: AppTheme.accentPurple,
+                            width: 2,
+                          ),
                         ),
                       ),
                       textInputAction: TextInputAction.next,
@@ -169,20 +175,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: InputDecoration(
                         labelText: 'パスワード',
                         labelStyle: const TextStyle(color: Colors.white54),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white54),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline,
+                          color: Colors.white54,
+                        ),
                         filled: true,
                         fillColor: AppTheme.darkCardBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                          borderSide: BorderSide(
+                            color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
+                          borderSide: BorderSide(
+                            color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: AppTheme.accentPurple, width: 2),
+                          borderSide: const BorderSide(
+                            color: AppTheme.accentPurple,
+                            width: 2,
+                          ),
                         ),
                       ),
                       obscureText: true,
@@ -244,12 +260,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         });
                       },
                       child: Text(
-                        _isLogin
-                            ? 'アカウントをお持ちでない方はこちら'
-                            : 'アカウントをお持ちの方はこちら',
-                        style: GoogleFonts.dotGothic16(
-                          color: Colors.white54,
-                        ),
+                        _isLogin ? 'アカウントをお持ちでない方はこちら' : 'アカウントをお持ちの方はこちら',
+                        style: GoogleFonts.dotGothic16(color: Colors.white54),
                       ),
                     ),
                     const SizedBox(height: 24),

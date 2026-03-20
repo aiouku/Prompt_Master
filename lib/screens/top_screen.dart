@@ -33,12 +33,16 @@ class TopScreen extends StatelessWidget {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.accentPurple.withValues(alpha: 0.3),
+                                color: AppTheme.accentPurple.withValues(
+                                  alpha: 0.3,
+                                ),
                                 blurRadius: 60,
                                 spreadRadius: 20,
                               ),
                               BoxShadow(
-                                color: AppTheme.accentPurple.withValues(alpha: 0.6),
+                                color: AppTheme.accentPurple.withValues(
+                                  alpha: 0.6,
+                                ),
                                 blurRadius: 30,
                                 spreadRadius: 5,
                               ),
@@ -122,10 +126,10 @@ class TopScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          // 学習記録
+                          // キロク
                           Expanded(
                             child: _MenuButton(
-                              label: '学習記録',
+                              label: 'キロク',
                               icon: Icons.history_edu,
                               color: AppTheme.ruleColor,
                               onTap: () {
