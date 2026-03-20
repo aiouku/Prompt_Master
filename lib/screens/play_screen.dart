@@ -1246,7 +1246,7 @@ updateLamp();
                       ),
                     ),
                   ),
-                  Container(width: 1, height: 28, color: const Color(0xFF2A2A4A)),
+                  Container(width: 1, height: 48, color: const Color(0xFF2A2A4A)),
                   // テキストフィールド
                   Expanded(
                     child: Padding(
@@ -1255,6 +1255,8 @@ updateLamp();
                         controller: _promptController,
                         style: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white),
                         cursorColor: _playCyan,
+                        minLines: 2,
+                        maxLines: 2,
                         decoration: InputDecoration(
                           hintText: 'プロンプトを入力...',
                           hintStyle: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white30),
@@ -1264,11 +1266,10 @@ updateLamp();
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         ),
-                        onSubmitted: !_isLoading ? (_) => _submitPrompt() : null,
                       ),
                     ),
                   ),
-                  Container(width: 1, height: 28, color: const Color(0xFF2A2A4A)),
+                  Container(width: 1, height: 48, color: const Color(0xFF2A2A4A)),
                   // 送信ボタン
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
