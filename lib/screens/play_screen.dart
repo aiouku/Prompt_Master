@@ -102,7 +102,591 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 
   String _getSampleHtml(int level) {
-    // レベルに応じたサンプルHTML
+    if (level == 3) {
+      return '''
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神経衰弱ゲーム</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --bg-color: #f0f8ff;
+            --card-bg: #fff;
+            --card-back: #2196F3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* --- ボタンのスタイルを立体的に修正 --- */
+        button {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--primary-dark);
+            transition: all 0.1s ease;
+            margin-bottom: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 var(--primary-dark);
+        }
+
+        /* ボタンが無効化（ゲーム中）の時のスタイル */
+        button:disabled {
+            background-color: #ccc;
+            color: #888;
+            cursor: not-allowed;
+            /* 押された状態のまま固定する */
+            transform: translateY(5px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .board-container {
+            position: relative;
+            padding: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            grid-gap: 15px;
+            perspective: 1000px;
+            pointer-events: none;
+        }
+
+        .card {
+            width: 80px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s, opacity 0.5s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-back {
+            background-color: var(--card-back);
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.2) 10px,
+                rgba(255,255,255,0.2) 20px
+            );
+        }
+
+        .card-front {
+            background-color: var(--card-bg);
+            transform: rotateY(180deg);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .overlay h2 {
+            font-size: 1.6rem;
+            margin-top: 0;
+            white-space: nowrap; 
+        }
+
+        .overlay p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .overlay .final-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 15px 0;
+        }
+
+        .overlay.clear h2 {
+            color: #4CAF50;
+        }
+
+        .overlay.time-up h2 {
+            color: #d32f2f;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>神経衰弱ゲーム</h1>
+    
+    <div class="dashboard">
+        <div>スコア: <span id="score">0</span></div>
+        <div>残り時間: <span id="time">60</span>秒</div>
+    </div>
+    
+    <button id="start-btn">ゲームスタート</button>
+
+    <div class="board-container">
+        <div id="overlay" class="overlay">
+            <h2 id="message-title">🎉 ゲームクリア！ 🎉</h2>
+            <div id="clear-details">
+                <p>ペア揃い: <span id="base-score">0</span></p>
+                <p>タイムボーナス (<span id="time-left-bonus">0</span>秒 × 10): +<span id="bonus-points">0</span></p>
+            </div>
+            <p>最終スコア</p>
+            <p class="final-score" id="final-score">0</p>
+            <p id="message-text">おめでとうございます！</p>
+        </div>
+
+        <div class="board" id="board"></div>
+    </div>
+
+    <script>
+        const EMOJIS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝'];
+        const GAME_TIME = 60;
+        const MATCH_POINTS = 10;
+        const TIME_BONUS_FACTOR = 10;
+
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let score = 0;
+        let timeLeft = GAME_TIME;
+        let timerId = null;
+        let isPlaying = false;
+
+        const boardEl = document.getElementById('board');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+        
+        const overlayEl = document.getElementById('overlay');
+        const messageTitleEl = document.getElementById('message-title');
+        const clearDetailsEl = document.getElementById('clear-details');
+        const baseScoreEl = document.getElementById('base-score');
+        const timeLeftBonusEl = document.getElementById('time-left-bonus');
+        const bonusPointsEl = document.getElementById('bonus-points');
+        const finalScoreEl = document.getElementById('final-score');
+        const messageTextEl = document.getElementById('message-text');
+
+        function initGame() {
+            boardEl.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            score = 0;
+            timeLeft = GAME_TIME;
+            scoreEl.textContent = score;
+            timeEl.textContent = timeLeft;
+            
+            overlayEl.style.display = 'none';
+            overlayEl.classList.remove('clear', 'time-up');
+
+            const deck = [...EMOJIS, ...EMOJIS];
+            deck.sort(() => Math.random() - 0.5);
+
+            deck.forEach((emoji, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.classList.add('card');
+                cardEl.dataset.emoji = emoji;
+                cardEl.dataset.index = index;
+
+                cardEl.innerHTML = `
+                    <div class="card-face card-back"></div>
+                    <div class="card-face card-front">\${emoji}</div>
+                `;
+
+                cardEl.addEventListener('click', () => flipCard(cardEl));
+                boardEl.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(card) {
+            if (!isPlaying || flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const match = card1.dataset.emoji === card2.dataset.emoji;
+
+            if (match) {
+                score += MATCH_POINTS;
+                scoreEl.textContent = score;
+                matchedPairs++;
+
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    flippedCards = [];
+                    
+                    if (matchedPairs === EMOJIS.length) {
+                        endGame(true);
+                    }
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function endGame(isClear) {
+            isPlaying = false;
+            clearInterval(timerId);
+            boardEl.style.pointerEvents = 'none';
+            startBtn.disabled = false;
+            startBtn.textContent = 'もう一度プレイ';
+
+            if (isClear) {
+                const timeBonus = timeLeft * TIME_BONUS_FACTOR;
+                const totalScore = score + timeBonus;
+                
+                messageTitleEl.textContent = '🎉 ゲームクリア！ 🎉';
+                clearDetailsEl.style.display = 'block';
+                baseScoreEl.textContent = score;
+                timeLeftBonusEl.textContent = timeLeft;
+                bonusPointsEl.textContent = timeBonus;
+                finalScoreEl.textContent = totalScore;
+                messageTextEl.textContent = 'おめでとうございます！👏';
+                overlayEl.classList.add('clear');
+                
+                scoreEl.textContent = totalScore;
+            } else {
+                messageTitleEl.textContent = '⏰ タイムアップ！';
+                clearDetailsEl.style.display = 'none';
+                finalScoreEl.textContent = score;
+                messageTextEl.textContent = 'ゲームオーバー... 次回はもっと速く！';
+                overlayEl.classList.add('time-up');
+            }
+            
+            overlayEl.style.display = 'block';
+        }
+
+        startBtn.addEventListener('click', () => {
+            initGame();
+            isPlaying = true;
+            boardEl.style.pointerEvents = 'auto';
+            startBtn.disabled = true;
+            startTimer();
+        });
+
+        initGame();
+    </script>
+</body>
+</html>
+''';
+    }
+
+    if (level == 2) {
+      return '''
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルなToDoリスト</title>
+    <style>
+        /* CSS: 全体のデザインとレイアウト */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+            padding-bottom: 50px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        #taskInput {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px 0 0 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #taskInput:focus {
+            border-color: #007bff;
+        }
+
+        #addButton {
+            padding: 12px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #addButton:hover {
+            background-color: #0056b3;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #fdfdfd;
+            border: 1px solid #eee;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        li:hover {
+            background-color: #f9f9f9;
+        }
+
+        .task-text {
+            flex-grow: 1;
+            margin-left: 12px;
+            margin-right: 12px;
+            word-break: break-all;
+            transition: color 0.3s;
+        }
+
+        /* 完了したタスクのスタイル */
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        .delete-btn {
+            background-color: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #d9363e;
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ToDoリスト</h1>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="新しいタスクを入力...">
+        <button id="addButton">追加</button>
+    </div>
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // JavaScript: タスクの追加・完了・削除の動作
+    document.addEventListener('DOMContentLoaded', () => {
+        const taskInput = document.getElementById('taskInput');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+
+        // タスクを追加するメインの関数
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            // 入力が空の場合は処理を中断
+            if (taskText === '') {
+                return;
+            }
+
+            // リストの項目(li)を作成
+            const li = document.createElement('li');
+
+            // 完了チェックボックスを作成
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.addEventListener('change', function() {
+                // チェック状態に応じてクラスを付け外し、CSSで取り消し線を適用
+                if (this.checked) {
+                    li.classList.add('completed');
+                } else {
+                    li.classList.remove('completed');
+                }
+            });
+
+            // タスクのテキスト部分を作成
+            const span = document.createElement('span');
+            span.className = 'task-text';
+            span.textContent = taskText;
+
+            // 削除ボタンを作成
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '削除';
+            deleteBtn.addEventListener('click', function() {
+                // アニメーションなしで即座に削除
+                li.remove();
+            });
+
+            // liの中にチェックボックス、テキスト、削除ボタンを順番に配置
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+
+            // 完成したliをリスト(ul)に追加
+            taskList.appendChild(li);
+
+            // 入力欄を空にしてフォーカスを戻す
+            taskInput.value = '';
+            taskInput.focus();
+        }
+
+        // 「追加」ボタンがクリックされた時の処理
+        addButton.addEventListener('click', addTask);
+
+        // 入力欄でEnterキーが押された時の処理
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+''';
+    }
+
+    // レベル1: おみくじ
     return '''
 <!doctype html>
 <html lang="ja">
@@ -576,12 +1160,28 @@ class _PlayScreenState extends State<PlayScreen> {
 ''';
   }
 
-  // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
-  final List<String> _hintTexts = [
-    'ヒント1: ここにヒントの内容が入ります',
-    'ヒント2: ここにヒントの内容が入ります',
-    'ヒント3: ここにヒントの内容が入ります',
-  ];
+  // ── ヒントテキスト ──
+  List<String> get _hintTexts {
+    if (widget.level == 1) {
+      return [
+        'ヒント1: おみくじを引いた後は何が表示されている？？'
+        'ヒント2: おみくじの見た目に見た目に触れてみよう。',
+        'ヒント3: おみくじの細かい挙動を確認して書き出してみよう。',
+      ];
+    } else if (widget.level == 2) {
+      return [
+        'ヒント1: 最初に表示される基本的な要素を考えよう。',
+        'ヒント2: タスクを追加した後の動きを考えよう。',
+        'ヒント3: リストにある細かい機能を考えよう。',
+      ];
+    } else {
+      return [
+        'ヒント1: このゲームの全体像は何かな？ゲームスタートして実際にやってみよう。',
+        'ヒント2: カードの枚数や並べ方はどうなっている？',
+        'ヒント3: 神経衰弱のロジックを言語化しよう。',
+      ];
+    }
+  }
 
   String get _levelLabel {
     switch (widget.level) {
@@ -694,7 +1294,10 @@ class _PlayScreenState extends State<PlayScreen> {
           ),
           const SizedBox(height: 16),
           // ── ヒント表示エリア ──
-          if (_showHint) _buildHintDisplay(),
+          if (_showHint) ...[
+            _buildHintDisplay(),
+            const SizedBox(height: 12),
+          ],
           // ── 下部入力エリア ──
           _buildBottomBar(),
         ],
