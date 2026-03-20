@@ -416,7 +416,222 @@ class _PlayScreenState extends State<PlayScreen> {
 ''';
     }
 
-    // レベル1, 2: おみくじ
+    if (level == 2) {
+      return '''
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルなToDoリスト</title>
+    <style>
+        /* CSS: 全体のデザインとレイアウト */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+            padding-bottom: 50px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        #taskInput {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px 0 0 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #taskInput:focus {
+            border-color: #007bff;
+        }
+
+        #addButton {
+            padding: 12px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #addButton:hover {
+            background-color: #0056b3;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #fdfdfd;
+            border: 1px solid #eee;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        li:hover {
+            background-color: #f9f9f9;
+        }
+
+        .task-text {
+            flex-grow: 1;
+            margin-left: 12px;
+            margin-right: 12px;
+            word-break: break-all;
+            transition: color 0.3s;
+        }
+
+        /* 完了したタスクのスタイル */
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        .delete-btn {
+            background-color: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #d9363e;
+        }
+
+        input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ToDoリスト</h1>
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="新しいタスクを入力...">
+        <button id="addButton">追加</button>
+    </div>
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // JavaScript: タスクの追加・完了・削除の動作
+    document.addEventListener('DOMContentLoaded', () => {
+        const taskInput = document.getElementById('taskInput');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+
+        // タスクを追加するメインの関数
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            // 入力が空の場合は処理を中断
+            if (taskText === '') {
+                return;
+            }
+
+            // リストの項目(li)を作成
+            const li = document.createElement('li');
+
+            // 完了チェックボックスを作成
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.addEventListener('change', function() {
+                // チェック状態に応じてクラスを付け外し、CSSで取り消し線を適用
+                if (this.checked) {
+                    li.classList.add('completed');
+                } else {
+                    li.classList.remove('completed');
+                }
+            });
+
+            // タスクのテキスト部分を作成
+            const span = document.createElement('span');
+            span.className = 'task-text';
+            span.textContent = taskText;
+
+            // 削除ボタンを作成
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '削除';
+            deleteBtn.addEventListener('click', function() {
+                // アニメーションなしで即座に削除
+                li.remove();
+            });
+
+            // liの中にチェックボックス、テキスト、削除ボタンを順番に配置
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+
+            // 完成したliをリスト(ul)に追加
+            taskList.appendChild(li);
+
+            // 入力欄を空にしてフォーカスを戻す
+            taskInput.value = '';
+            taskInput.focus();
+        }
+
+        // 「追加」ボタンがクリックされた時の処理
+        addButton.addEventListener('click', addTask);
+
+        // 入力欄でEnterキーが押された時の処理
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+''';
+    }
+
+    // レベル1: おみくじ
     return '''
 <!doctype html>
 <html lang="ja">
@@ -890,12 +1105,28 @@ class _PlayScreenState extends State<PlayScreen> {
 ''';
   }
 
-  // ── ヒントテキスト（後で内容を入れ替えるだけでOK） ──
-  final List<String> _hintTexts = [
-    'ヒント1: ここにヒントの内容が入ります',
-    'ヒント2: ここにヒントの内容が入ります',
-    'ヒント3: ここにヒントの内容が入ります',
-  ];
+  // ── ヒントテキスト ──
+  List<String> get _hintTexts {
+    if (widget.level == 1) {
+      return [
+        'ヒント1: おみくじを引いた後は何が表示されている？？'
+        'ヒント2: おみくじの見た目に見た目に触れてみよう。',
+        'ヒント3: おみくじの細かい挙動を確認して書き出してみよう。',
+      ];
+    } else if (widget.level == 2) {
+      return [
+        'ヒント1: 最初に表示される基本的な要素を考えよう。',
+        'ヒント2: タスクを追加した後の動きを考えよう。',
+        'ヒント3: リストにある細かい機能を考えよう。',
+      ];
+    } else {
+      return [
+        'ヒント1: このゲームの全体像は何かな？ゲームスタートして実際にやってみよう。',
+        'ヒント2: カードの枚数や並べ方はどうなっている？',
+        'ヒント3: 神経衰弱のロジックを言語化しよう。',
+      ];
+    }
+  }
 
   String get _levelLabel {
     switch (widget.level) {
@@ -980,7 +1211,10 @@ class _PlayScreenState extends State<PlayScreen> {
           ),
           const SizedBox(height: 16),
           // ── ヒント表示エリア ──
-          if (_showHint) _buildHintDisplay(),
+          if (_showHint) ...[
+            _buildHintDisplay(),
+            const SizedBox(height: 12),
+          ],
           // ── 下部入力エリア ──
           _buildBottomBar(),
         ],
