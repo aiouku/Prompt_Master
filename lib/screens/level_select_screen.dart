@@ -102,7 +102,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppTheme.accentNormal, width: 1.5),
+                        border: Border.all(
+                          color: AppTheme.accentNormal,
+                          width: 1.5,
+                        ),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(
@@ -130,38 +133,42 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 600),
                   child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ...List.generate(_levels.length, (index) {
-                      final info = _levels[index];
-                      final isSelected = _selectedLevel == info.level;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: FadeTransition(
-                          opacity: _fadeAnims[index],
-                          child: SlideTransition(
-                            position: _slideAnims[index],
-                            child: _LevelCard(
-                              info: info,
-                              isSelected: isSelected,
-                              onTap: () => setState(() => _selectedLevel = info.level),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ...List.generate(_levels.length, (index) {
+                          final info = _levels[index];
+                          final isSelected = _selectedLevel == info.level;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: FadeTransition(
+                              opacity: _fadeAnims[index],
+                              child: SlideTransition(
+                                position: _slideAnims[index],
+                                child: _LevelCard(
+                                  info: info,
+                                  isSelected: isSelected,
+                                  onTap: () => setState(
+                                    () => _selectedLevel = info.level,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 8),
+                        // ── ルールリンク ──
+                        _RulesButton(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const RulesScreen(),
                             ),
                           ),
                         ),
-                      );
-                    }),
-                    const SizedBox(height: 8),
-                    // ── ルールリンク ──
-                    _RulesButton(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const RulesScreen()),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -170,34 +177,35 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _selectedLevel != null
-                      ? () => _showStartConfirmation(context, _selectedLevel!)
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentPurple,
-                    disabledBackgroundColor: const Color(0xFF2A2A4A),
-                    disabledForegroundColor: Colors.white24,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'スタート',
-                    style: GoogleFonts.dotGothic16(
-                      fontSize: 18,
-                      color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _selectedLevel != null
+                          ? () =>
+                                _showStartConfirmation(context, _selectedLevel!)
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.accentPurple,
+                        disabledBackgroundColor: const Color(0xFF2A2A4A),
+                        disabledForegroundColor: Colors.white24,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        'スタート',
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
               ),
             ),
           ],
@@ -233,7 +241,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
               const SizedBox(height: 16),
               const Divider(color: Colors.white12, thickness: 1),
               const SizedBox(height: 16),
-              _buildPrecautionItem('ヒントを使うと減点になるゾ'),
+              _buildPrecautionItem('ヒントを使うと5点ずつ減点になるゾ'),
               _buildPrecautionItem('1回目プロダクト生成後にフィードバックがあり、それを受けて再度挑戦できるヨ'),
               _buildPrecautionItem('1回目は120秒の時間制限あり、2回目は時間制限なしダヨ'),
               _buildPrecautionItem('まずは目標プロダクトを自分で触ってみてどんなプロダクトなのか確認セヨ！'),
@@ -252,7 +260,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
                       ),
                       child: Text(
                         'モドル',
-                        style: GoogleFonts.dotGothic16(color: Colors.white54, fontSize: 16),
+                        style: GoogleFonts.dotGothic16(
+                          color: Colors.white54,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
@@ -278,7 +289,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen>
                       ),
                       child: Text(
                         'カイシ',
-                        style: GoogleFonts.dotGothic16(color: Colors.white, fontSize: 16),
+                        style: GoogleFonts.dotGothic16(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
@@ -370,12 +384,12 @@ class _LevelCard extends StatelessWidget {
             margin: const EdgeInsets.only(left: overflowLeft),
             padding: const EdgeInsets.fromLTRB(numberInsideCard, 20, 16, 20),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? info.color.withValues(alpha: 0.08)
-                  : _cardBg,
+              color: isSelected ? info.color.withValues(alpha: 0.08) : _cardBg,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isSelected ? info.color : info.color.withValues(alpha: 0.5),
+                color: isSelected
+                    ? info.color
+                    : info.color.withValues(alpha: 0.5),
                 width: isSelected ? 1.5 : 1,
               ),
             ),

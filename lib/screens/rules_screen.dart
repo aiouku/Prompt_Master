@@ -57,8 +57,8 @@ class RulesScreen extends StatelessWidget {
       number: '⑦',
       icon: Icons.leaderboard_rounded,
       color: Color(0xFF00BFFF),
-      title: 'ランキング登録',
-      description: '自慢のスコアをランキングに登録して、\n世界中のプレイヤーと競い合おう！',
+      title: 'ランキングを登録セヨ！',
+      description: '自慢のスコアをランキングに登録して、\n世界中のプレイヤーと競エ！',
     ),
   ];
 

@@ -930,44 +930,52 @@ updateLamp();
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        child: Stack(
-          alignment: Alignment.center,
+        child: Row(
           children: [
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => _showExitDialog(context),
-                  child: const Icon(
-                    Icons.close,
-                    size: 20,
-                    color: Colors.white54,
+            // 左: 閉じるアイコン + タイトル
+            Expanded(
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => _showExitDialog(context),
+                    child: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Colors.white54,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '目標プロダクトを再現セヨ',
-                      style: GoogleFonts.dotGothic16(
-                        fontSize: 18,
-                        color: _playCyan,
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '目標プロダクトを再現セヨ',
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 18,
+                          color: _playCyan,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
+                ],
+              ),
+            ),
+            // 中央: タイマー
+            _buildTimerBadge(),
+            // 右: レベル
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
                   'レベル：$_levelLabel',
                   style: GoogleFonts.dotGothic16(
                     fontSize: 14,
                     color: Colors.white,
                   ),
                 ),
-              ],
+              ),
             ),
-            _buildTimerBadge(),
           ],
         ),
       ),
