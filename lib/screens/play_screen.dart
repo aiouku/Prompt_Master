@@ -1164,7 +1164,7 @@ class _PlayScreenState extends State<PlayScreen> {
   List<String> get _hintTexts {
     if (widget.level == 1) {
       return [
-        'ヒント1: おみくじを引いた後は何が表示されている？？'
+        'ヒント1: おみくじを引いた後は何が表示されている？？',
         'ヒント2: おみくじの見た目に見た目に触れてみよう。',
         'ヒント3: おみくじの細かい挙動を確認して書き出してみよう。',
       ];
@@ -1294,10 +1294,7 @@ class _PlayScreenState extends State<PlayScreen> {
           ),
           const SizedBox(height: 16),
           // ── ヒント表示エリア ──
-          if (_showHint) ...[
-            _buildHintDisplay(),
-            const SizedBox(height: 12),
-          ],
+          if (_showHint) ...[_buildHintDisplay(), const SizedBox(height: 12)],
           // ── 下部入力エリア ──
           _buildBottomBar(),
         ],
@@ -1401,15 +1398,9 @@ class _PlayScreenState extends State<PlayScreen> {
         } else {
           return Column(
             children: [
-              AspectRatio(
-                aspectRatio: 500 / 550,
-                child: children[0],
-              ),
+              AspectRatio(aspectRatio: 500 / 550, child: children[0]),
               children[1], // SizedBox
-              AspectRatio(
-                aspectRatio: 500 / 550,
-                child: children[2],
-              ),
+              AspectRatio(aspectRatio: 500 / 550, child: children[2]),
             ],
           );
         }
@@ -1444,7 +1435,9 @@ class _PlayScreenState extends State<PlayScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.06),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
             ),
             child: Row(
               children: [
@@ -1464,7 +1457,9 @@ class _PlayScreenState extends State<PlayScreen> {
           // パネルコンテンツ
           Expanded(
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(16),
+              ),
               child: child,
             ),
           ),
@@ -1527,7 +1522,11 @@ class _PlayScreenState extends State<PlayScreen> {
               ),
               child: Text(
                 _errorMessage!,
-                style: TextStyle(fontSize: 12, color: Colors.red.shade700, height: 1.5),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.red.shade700,
+                  height: 1.5,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -1650,38 +1649,44 @@ class _PlayScreenState extends State<PlayScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: _isScoring ? null : () {
-                    if (widget.attempt == 1) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ResultScreen(
-                            level: widget.level,
-                            prompt: _promptController.text,
-                            attempt: widget.attempt,
-                            score: _scoringResult?.score ?? _currentScore,
-                            feedback: _scoringResult?.feedback ?? '',
-                            goodPoints: _scoringResult?.goodPoints ?? [],
-                            improvementPoints: _scoringResult?.improvementPoints ?? [],
-                          ),
-                        ),
-                      );
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => FinalResultScreen(
-                            level: widget.level,
-                            firstPrompt: widget.firstPrompt ?? '',
-                            secondPrompt: _promptController.text,
-                            firstScore: widget.firstScore ?? 0,
-                            secondScore: _scoringResult?.score ?? _currentScore,
-                            finalFeedback: _scoringResult?.feedback ?? '2回目の挑戦が完了しました。',
-                          ),
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: _isScoring
+                      ? null
+                      : () {
+                          if (widget.attempt == 1) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ResultScreen(
+                                  level: widget.level,
+                                  prompt: _promptController.text,
+                                  attempt: widget.attempt,
+                                  score: _scoringResult?.score ?? _currentScore,
+                                  feedback: _scoringResult?.feedback ?? '',
+                                  goodPoints: _scoringResult?.goodPoints ?? [],
+                                  improvementPoints:
+                                      _scoringResult?.improvementPoints ?? [],
+                                ),
+                              ),
+                            );
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => FinalResultScreen(
+                                  level: widget.level,
+                                  firstPrompt: widget.firstPrompt ?? '',
+                                  secondPrompt: _promptController.text,
+                                  firstScore: widget.firstScore ?? 0,
+                                  secondScore:
+                                      _scoringResult?.score ?? _currentScore,
+                                  finalFeedback:
+                                      _scoringResult?.feedback ??
+                                      '2回目の挑戦が完了しました。',
+                                ),
+                              ),
+                            );
+                          }
+                        },
                   icon: const Icon(Icons.feedback_outlined),
                   label: const Text('フィードバックを見る'),
                   style: ElevatedButton.styleFrom(
@@ -1817,60 +1822,74 @@ class _PlayScreenState extends State<PlayScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: (_hasSubmitted ? Colors.grey : AppTheme.primaryPurple)
-                        .withValues(alpha: 0.3),
+                    color:
+                        (_hasSubmitted ? Colors.grey : AppTheme.primaryPurple)
+                            .withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: IconButton(
-                onPressed: _isLoading || _hasSubmitted ? null : () async {
-                  final promptText = _promptController.text;
-                  if (promptText.isEmpty) return;
+                onPressed: _isLoading || _hasSubmitted
+                    ? null
+                    : () async {
+                        final promptText = _promptController.text;
+                        if (promptText.isEmpty) return;
 
-                  setState(() {
-                    _isLoading = true;
-                    _errorMessage = null;
-                  });
-                  _countdownTimer?.cancel();
-                  _startProgressTimer();
+                        setState(() {
+                          _isLoading = true;
+                          _errorMessage = null;
+                        });
+                        _countdownTimer?.cancel();
+                        _startProgressTimer();
 
-                  try {
-                    final generatedHtml = await _geminiService.generateHtml(promptText);
+                        try {
+                          final generatedHtml = await _geminiService
+                              .generateHtml(promptText);
 
-                    _stopProgressTimer();
-                    setState(() {
-                      _hasSubmitted = true;
-                      _isLoading = false;
-                      _isScoring = true;
-                      _generatedHtml = generatedHtml;
-                    });
+                          _stopProgressTimer();
+                          setState(() {
+                            _hasSubmitted = true;
+                            _isLoading = false;
+                            _isScoring = true;
+                            _generatedHtml = generatedHtml;
+                          });
 
-                    // スコア計算（HTML表示後にバックグラウンドで実行）
-                    final scoringResult = await _scoringService.scoreHtml(
-                      targetHtml: _targetHtml,
-                      generatedHtml: generatedHtml,
-                      userPrompt: promptText,
-                    );
-                    if (mounted) {
-                      setState(() {
-                        _scoringResult = scoringResult;
-                        _currentScore = scoringResult.score;
-                        _isScoring = false;
-                      });
-                    }
-                  } catch (e) {
-                    _stopProgressTimer();
-                    setState(() {
-                      _isLoading = false;
-                      _progressPercent = 0.0;
-                      _errorMessage = e.toString().replaceFirst('Exception: ', '');
-                    });
-                  }
-                },
+                          // スコア計算（HTML表示後にバックグラウンドで実行）
+                          final scoringResult = await _scoringService.scoreHtml(
+                            targetHtml: _targetHtml,
+                            generatedHtml: generatedHtml,
+                            userPrompt: promptText,
+                          );
+                          if (mounted) {
+                            setState(() {
+                              _scoringResult = scoringResult;
+                              _currentScore = scoringResult.score;
+                              _isScoring = false;
+                            });
+                          }
+                        } catch (e) {
+                          _stopProgressTimer();
+                          setState(() {
+                            _isLoading = false;
+                            _progressPercent = 0.0;
+                            _errorMessage = e.toString().replaceFirst(
+                              'Exception: ',
+                              '',
+                            );
+                          });
+                        }
+                      },
                 icon: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
                     : const Icon(Icons.send_rounded, color: Colors.white),
               ),
             ),
@@ -1939,14 +1958,10 @@ class _PlayScreenState extends State<PlayScreen> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: canUseHint
-              ? Colors.amber.shade50
-              : Colors.grey.shade100,
+          color: canUseHint ? Colors.amber.shade50 : Colors.grey.shade100,
           shape: BoxShape.circle,
           border: Border.all(
-            color: canUseHint
-                ? Colors.amber.shade300
-                : Colors.grey.shade300,
+            color: canUseHint ? Colors.amber.shade300 : Colors.grey.shade300,
           ),
         ),
         child: Stack(
@@ -2007,10 +2022,7 @@ class _PlayScreenState extends State<PlayScreen> {
               Navigator.pop(context);
               Navigator.pop(context);
             },
-            child: Text(
-              '終了する',
-              style: TextStyle(color: AppTheme.levelHard),
-            ),
+            child: Text('終了する', style: TextStyle(color: AppTheme.levelHard)),
           ),
         ],
       ),
