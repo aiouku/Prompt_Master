@@ -6,11 +6,13 @@ import 'package:flutter/foundation.dart';
 class HtmlPreview extends StatelessWidget {
   final String htmlContent;
   final String viewId;
+  final bool interactive;
 
   const HtmlPreview({
     super.key,
     required this.htmlContent,
     required this.viewId,
+    this.interactive = true,
   });
 
   // iframe内のHTMLコンテンツにスクロール用CSSを注入する
@@ -41,7 +43,7 @@ class HtmlPreview extends StatelessWidget {
 
           final scrollableContent = _injectScrollCss(htmlContent);
           // コンテンツ、ID、サイズが変わった時に再読み込みされるようにハッシュを含める
-          final uniqueId = '${viewId}_${scrollableContent.hashCode}_${width.toInt()}_${height.toInt()}';
+          final uniqueId = '${viewId}_${scrollableContent.hashCode}_${width.toInt()}_${height.toInt()}_${interactive ? 1 : 0}';
 
           // ignore: undefined_prefixed_name
           ui.platformViewRegistry.registerViewFactory(uniqueId, (int viewId) {
@@ -51,7 +53,8 @@ class HtmlPreview extends StatelessWidget {
               ..style.width = '${(width / scale).toInt()}px'
               ..style.height = '${(height / scale).toInt()}px'
               ..style.transform = 'scale($scale)'
-              ..style.transformOrigin = '0 0';
+              ..style.transformOrigin = '0 0'
+              ..style.pointerEvents = interactive ? 'auto' : 'none';
             return iframe;
           });
 

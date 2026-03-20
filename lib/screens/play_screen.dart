@@ -38,6 +38,14 @@ class _PlayScreenState extends State<PlayScreen> {
   double _progressPercent = 0.0;
   Timer? _progressTimer;
 
+  bool _isDialogOpen = false;
+  String? _errorMessage;
+
+  // カウントダウンタイマー
+  static const int _totalSeconds = 120;
+  int _remainingSeconds = _totalSeconds;
+  Timer? _countdownTimer;
+
   // ── HTMLコンテンツ（サンプル） ──
   late String _targetHtml;
   String _generatedHtml = '';
@@ -46,6 +54,47 @@ class _PlayScreenState extends State<PlayScreen> {
   void initState() {
     super.initState();
     _targetHtml = _getSampleHtml(widget.level);
+    _startCountdown();
+  }
+
+  void _startCountdown() {
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_hasSubmitted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        if (_remainingSeconds > 0) {
+          _remainingSeconds--;
+        } else {
+          timer.cancel();
+          _onTimeUp();
+        }
+      });
+    });
+  }
+
+  void _onTimeUp() {
+    if (!mounted || _hasSubmitted) return;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('⏰ 時間切れ！'),
+        content: const Text('制限時間120秒が経過しました。'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: Text('終了する', style: TextStyle(color: AppTheme.levelHard)),
+          ),
+        ],
+      ),
+    );
   }
 
   String _getSampleHtml(int level) {
@@ -584,6 +633,7 @@ class _PlayScreenState extends State<PlayScreen> {
   @override
   void dispose() {
     _progressTimer?.cancel();
+    _countdownTimer?.cancel();
     _promptController.dispose();
     super.dispose();
   }
@@ -598,6 +648,7 @@ class _PlayScreenState extends State<PlayScreen> {
           onPressed: () => _showExitDialog(context),
         ),
         actions: [
+          _buildTimerBadge(),
           Container(
             margin: const EdgeInsets.only(right: 12),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -820,6 +871,7 @@ class _PlayScreenState extends State<PlayScreen> {
     return HtmlPreview(
       htmlContent: _targetHtml,
       viewId: 'target_preview_${widget.level}',
+      interactive: !_isDialogOpen,
     );
   }
 
@@ -841,10 +893,52 @@ class _PlayScreenState extends State<PlayScreen> {
       );
     }
 
+    if (_errorMessage != null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 40, color: Colors.red.shade400),
+            const SizedBox(height: 12),
+            const Text(
+              '生成に失敗しました',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.red,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Text(
+                _errorMessage!,
+                style: TextStyle(fontSize: 12, color: Colors.red.shade700, height: 1.5),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'プロンプトを修正して再送信してください',
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            ),
+          ],
+        ),
+      );
+    }
+
     if (_hasSubmitted) {
       return HtmlPreview(
         htmlContent: _generatedHtml,
         viewId: 'generated_preview_${widget.level}',
+        interactive: !_isDialogOpen,
       );
     }
 
@@ -1100,7 +1194,9 @@ class _PlayScreenState extends State<PlayScreen> {
 
                   setState(() {
                     _isLoading = true;
+                    _errorMessage = null;
                   });
+                  _countdownTimer?.cancel();
                   _startProgressTimer();
 
                   try {
@@ -1120,12 +1216,8 @@ class _PlayScreenState extends State<PlayScreen> {
                     setState(() {
                       _isLoading = false;
                       _progressPercent = 0.0;
+                      _errorMessage = e.toString().replaceFirst('Exception: ', '');
                     });
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('生成エラー: $e')),
-                      );
-                    }
                   }
                 },
                 icon: _isLoading
@@ -1135,6 +1227,50 @@ class _PlayScreenState extends State<PlayScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ── タイマーバッジ ──
+  Widget _buildTimerBadge() {
+    if (_hasSubmitted) return const SizedBox.shrink();
+
+    final Color timerColor;
+    if (_remainingSeconds <= 10) {
+      timerColor = Colors.red;
+    } else if (_remainingSeconds <= 30) {
+      timerColor = Colors.orange;
+    } else {
+      timerColor = AppTheme.textMedium;
+    }
+
+    final minutes = _remainingSeconds ~/ 60;
+    final seconds = _remainingSeconds % 60;
+    final timeText = '$minutes:${seconds.toString().padLeft(2, '0')}';
+
+    return Container(
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: timerColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: timerColor.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.timer_outlined, size: 14, color: timerColor),
+          const SizedBox(width: 4),
+          Text(
+            timeText,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: timerColor,
+              fontFamily: 'monospace',
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1204,6 +1340,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   // ── 退出確認ダイアログ ──
   void _showExitDialog(BuildContext context) {
+    setState(() => _isDialogOpen = true);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -1228,6 +1365,8 @@ class _PlayScreenState extends State<PlayScreen> {
           ),
         ],
       ),
-    );
+    ).then((_) {
+      if (mounted) setState(() => _isDialogOpen = false);
+    });
   }
 }
