@@ -8,6 +8,8 @@ class FinalResultScreen extends StatefulWidget {
   final String firstPrompt;
   final String secondPrompt;
   final int firstScore;
+  final int secondScore;
+  final String finalFeedback;
 
   const FinalResultScreen({
     super.key,
@@ -15,6 +17,8 @@ class FinalResultScreen extends StatefulWidget {
     required this.firstPrompt,
     required this.secondPrompt,
     required this.firstScore,
+    required this.secondScore,
+    required this.finalFeedback,
   });
 
   @override
@@ -29,18 +33,18 @@ class _FinalResultScreenState extends State<FinalResultScreen>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
-  // ── ダミーデータ（後でGemini APIに置き換え） ──
   late final int _firstScore;
-  final int _secondScore = 88;
+  late final int _secondScore;
+  late final String _finalFeedback;
   bool _rankingRegistered = false;
   final _firestoreService = FirestoreService();
-  final String _finalFeedback =
-      '2回目の挑戦で大きく改善されました！プロンプトに具体的な指示を追加したことで、より目標に近いプロダクトが生成されました。この調子でプロンプトの精度を上げていきましょう！';
 
   @override
   void initState() {
     super.initState();
     _firstScore = widget.firstScore;
+    _secondScore = widget.secondScore;
+    _finalFeedback = widget.finalFeedback;
 
     _scoreAnimController = AnimationController(
       duration: const Duration(milliseconds: 1500),

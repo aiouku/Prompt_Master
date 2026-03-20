@@ -7,12 +7,20 @@ class ResultScreen extends StatefulWidget {
   final int level;
   final String prompt;
   final int attempt;
+  final int score;
+  final String feedback;
+  final List<String> goodPoints;
+  final List<String> improvementPoints;
 
   const ResultScreen({
     super.key,
     required this.level,
     required this.prompt,
     this.attempt = 1,
+    required this.score,
+    required this.feedback,
+    required this.goodPoints,
+    required this.improvementPoints,
   });
 
   @override
@@ -26,18 +34,10 @@ class _ResultScreenState extends State<ResultScreen>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
-  // ── ダミーデータ（後でGemini APIに置き換え） ──
-  final int _dummyScore = 75;
-  final String _dummyFeedback =
-      'プロンプトの方向性は合っています！もう少し具体的な指示を加えると、より目標に近いプロダクトが生成されるでしょう。色やレイアウトについての指定を追加してみてください。';
-  final List<String> _dummyGoodPoints = [
-    '基本的な構造の指定ができている',
-    'コンポーネントの種類を正しく把握している',
-  ];
-  final List<String> _dummyImprovePoints = [
-    '色やフォントサイズの指定が不足',
-    'レイアウトの配置についてもう少し具体的に',
-  ];
+  int get _score => widget.score;
+  String get _feedback => widget.feedback;
+  List<String> get _goodPoints => widget.goodPoints;
+  List<String> get _improvementPoints => widget.improvementPoints;
 
   @override
   void initState() {
@@ -47,7 +47,7 @@ class _ResultScreenState extends State<ResultScreen>
       duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
-    _scoreAnimation = Tween<double>(begin: 0, end: _dummyScore.toDouble())
+    _scoreAnimation = Tween<double>(begin: 0, end: _score.toDouble())
         .animate(CurvedAnimation(
       parent: _scoreAnimController,
       curve: Curves.easeOutCubic,
@@ -79,8 +79,8 @@ class _ResultScreenState extends State<ResultScreen>
   }
 
   Color get _scoreColor {
-    if (_dummyScore >= 80) return AppTheme.levelEasy;
-    if (_dummyScore >= 50) return AppTheme.levelNormal;
+    if (_score >= 80) return AppTheme.levelEasy;
+    if (_score >= 50) return AppTheme.levelNormal;
     return AppTheme.levelHard;
   }
 
@@ -111,7 +111,7 @@ class _ResultScreenState extends State<ResultScreen>
                 title: '良かった点',
                 icon: Icons.check_circle_outline,
                 color: AppTheme.levelEasy,
-                points: _dummyGoodPoints,
+                points: _goodPoints,
               ),
             ),
             const SizedBox(height: 12),
@@ -122,7 +122,7 @@ class _ResultScreenState extends State<ResultScreen>
                 title: '改善ポイント',
                 icon: Icons.tips_and_updates_outlined,
                 color: AppTheme.rankingColor,
-                points: _dummyImprovePoints,
+                points: _improvementPoints,
               ),
             ),
             const SizedBox(height: 32),
@@ -208,10 +208,10 @@ class _ResultScreenState extends State<ResultScreen>
   }
 
   String _getScoreLabel() {
-    if (_dummyScore >= 90) return 'すばらしい！🎉';
-    if (_dummyScore >= 80) return 'とても良い！✨';
-    if (_dummyScore >= 60) return 'いい感じ！👍';
-    if (_dummyScore >= 40) return 'もう少し！💪';
+    if (_score >= 90) return 'すばらしい！🎉';
+    if (_score >= 80) return 'とても良い！✨';
+    if (_score >= 60) return 'いい感じ！👍';
+    if (_score >= 40) return 'もう少し！💪';
     return 'がんばろう！🔥';
   }
 
@@ -251,7 +251,7 @@ class _ResultScreenState extends State<ResultScreen>
           ),
           const SizedBox(height: 12),
           Text(
-            _dummyFeedback,
+            _feedback,
             style: const TextStyle(
               fontSize: 14,
               color: AppTheme.textMedium,
@@ -335,7 +335,7 @@ class _ResultScreenState extends State<ResultScreen>
                 level: widget.level,
                 attempt: 2,
                 firstPrompt: widget.prompt,
-                firstScore: _dummyScore,
+                firstScore: widget.score,
               ),
             ),
           );

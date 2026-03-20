@@ -5,6 +5,7 @@ import 'result_screen.dart';
 import 'final_result_screen.dart';
 import '../widgets/html_preview.dart';
 import '../services/gemini_service.dart';
+import '../services/scoring_service.dart';
 
 class PlayScreen extends StatefulWidget {
   final int level;
@@ -33,8 +34,11 @@ class _PlayScreenState extends State<PlayScreen> {
   bool _showHint = false;
   bool _hasSubmitted = false;
   bool _isLoading = false;
+  bool _isScoring = false;
   int _currentScore = 0;
   final GeminiService _geminiService = GeminiService();
+  final ScoringService _scoringService = ScoringService();
+  ScoringResult? _scoringResult;
   double _progressPercent = 0.0;
   Timer? _progressTimer;
 
@@ -912,20 +916,44 @@ class _PlayScreenState extends State<PlayScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                '$_currentScore',
-                style: const TextStyle(
-                  fontSize: 64,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.levelEasy,
-                  letterSpacing: -1,
+              if (_isScoring)
+                const Column(
+                  children: [
+                    SizedBox(height: 12),
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: CircularProgressIndicator(
+                        color: AppTheme.levelEasy,
+                        strokeWidth: 3,
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      '採点中...',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.levelEasy,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  '$_currentScore',
+                  style: const TextStyle(
+                    fontSize: 64,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.levelEasy,
+                    letterSpacing: -1,
+                  ),
                 ),
-              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () {
+                  onPressed: _isScoring ? null : () {
                     if (widget.attempt == 1) {
                       Navigator.push(
                         context,
@@ -934,6 +962,10 @@ class _PlayScreenState extends State<PlayScreen> {
                             level: widget.level,
                             prompt: _promptController.text,
                             attempt: widget.attempt,
+                            score: _scoringResult?.score ?? _currentScore,
+                            feedback: _scoringResult?.feedback ?? '',
+                            goodPoints: _scoringResult?.goodPoints ?? [],
+                            improvementPoints: _scoringResult?.improvementPoints ?? [],
                           ),
                         ),
                       );
@@ -946,6 +978,8 @@ class _PlayScreenState extends State<PlayScreen> {
                             firstPrompt: widget.firstPrompt ?? '',
                             secondPrompt: _promptController.text,
                             firstScore: widget.firstScore ?? 0,
+                            secondScore: _scoringResult?.score ?? _currentScore,
+                            finalFeedback: _scoringResult?.feedback ?? '2回目の挑戦が完了しました。',
                           ),
                         ),
                       );
@@ -1110,11 +1144,23 @@ class _PlayScreenState extends State<PlayScreen> {
                     setState(() {
                       _hasSubmitted = true;
                       _isLoading = false;
+                      _isScoring = true;
                       _generatedHtml = generatedHtml;
-                      // スコア計算ロジック（実際はGeminiで行うが、一旦固定値 or 文字数等でモック）
-                      _currentScore = 70 + (promptText.length % 30);
-                      if (_currentScore > 100) _currentScore = 95;
                     });
+
+                    // スコア計算（HTML表示後にバックグラウンドで実行）
+                    final scoringResult = await _scoringService.scoreHtml(
+                      targetHtml: _targetHtml,
+                      generatedHtml: generatedHtml,
+                      userPrompt: promptText,
+                    );
+                    if (mounted) {
+                      setState(() {
+                        _scoringResult = scoringResult;
+                        _currentScore = scoringResult.score;
+                        _isScoring = false;
+                      });
+                    }
                   } catch (e) {
                     _stopProgressTimer();
                     setState(() {
