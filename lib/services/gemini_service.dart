@@ -11,7 +11,7 @@ class GeminiService {
     }
 
     _model = GenerativeModel(
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3-flash-preview',
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。
@@ -39,9 +39,7 @@ class GeminiService {
 
   Future<String> generateHtml(String prompt) async {
     try {
-      final response = await _model.generateContent([
-        Content.text(prompt),
-      ]);
+      final response = await _model.generateContent([Content.text(prompt)]);
 
       String result = response.text ?? '';
 
@@ -54,7 +52,8 @@ class GeminiService {
 
       // HTMLの基本バリデーション
       final lowerResult = result.toLowerCase();
-      if (!lowerResult.contains('<!doctype html') && !lowerResult.contains('<html')) {
+      if (!lowerResult.contains('<!doctype html') &&
+          !lowerResult.contains('<html')) {
         throw Exception('有効なHTMLが生成されませんでした。もう一度お試しください。');
       }
 

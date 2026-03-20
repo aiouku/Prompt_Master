@@ -70,7 +70,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             Expanded(
               child: ListView.separated(
                 itemCount: _levels.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 16),
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final info = _levels[index];
                   final isSelected = _selectedLevel == info.level;
