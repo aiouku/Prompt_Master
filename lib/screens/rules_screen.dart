@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-import '../theme.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+const _bgColor = Color(0xFF0A0A1A);
+const _cardBg = Color(0xFF0F0F2A);
+const _colorCyan = Color(0xFF00BFFF);
+const _colorPurple = Color(0xFFAA44FF);
 
 class RulesScreen extends StatelessWidget {
   const RulesScreen({super.key});
@@ -52,16 +57,22 @@ class RulesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.darkBg,
+      backgroundColor: _bgColor,
       appBar: AppBar(
-        title: const Text('あそびかた'),
-        backgroundColor: AppTheme.surfaceWhite,
-        foregroundColor: AppTheme.textDark,
+        backgroundColor: _bgColor,
         elevation: 0,
-        centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back, color: _colorCyan),
           onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'あそびかた',
+          style: GoogleFonts.dotGothic16(fontSize: 20, color: _colorCyan),
+        ),
+        centerTitle: true,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(color: Color(0xFF2A2A4A), height: 1, thickness: 1),
         ),
       ),
       body: SingleChildScrollView(
@@ -77,43 +88,34 @@ class RulesScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppTheme.primaryPurple.withValues(alpha: 0.15),
-                        AppTheme.ruleColor.withValues(alpha: 0.1),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
+                    color: _cardBg,
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppTheme.primaryPurple.withValues(alpha: 0.2),
+                      color: _colorPurple.withValues(alpha: 0.5),
                       width: 1.5,
                     ),
                   ),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.menu_book_rounded,
                         size: 48,
-                        color: AppTheme.primaryPurple,
+                        color: _colorPurple,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'プレイの流れ',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textDark,
-                          letterSpacing: 1.0,
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 20,
+                          color: Colors.white70,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'プロンプトを工夫して目標プロダクトを再現しよう！',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textMedium,
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 12,
+                          color: Colors.white38,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -136,7 +138,7 @@ class RulesScreen extends StatelessWidget {
                           child: Center(
                             child: Icon(
                               Icons.keyboard_arrow_down_rounded,
-                              color: AppTheme.textLight,
+                              color: Colors.white24,
                               size: 28,
                             ),
                           ),
@@ -152,48 +154,40 @@ class RulesScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3CD),
-                    borderRadius: BorderRadius.circular(16),
+                    color: const Color(0xFFFFD43B).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFFFFD43B).withValues(alpha: 0.6),
+                      color: const Color(0xFFFFD43B).withValues(alpha: 0.5),
                       width: 1.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFD43B).withValues(alpha: 0.15),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(
                         Icons.warning_amber_rounded,
-                        color: Color(0xFFF59F00),
-                        size: 24,
+                        color: Color(0xFFFFD43B),
+                        size: 22,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               '注意！',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF7C5E00),
+                              style: GoogleFonts.dotGothic16(
+                                fontSize: 14,
+                                color: const Color(0xFFFFD43B),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'ヒントを使うと減点になるよ！\n自分の力でプロンプトを考えてみよう💪',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: const Color(0xFF7C5E00).withValues(alpha: 0.85),
-                                height: 1.5,
+                              style: GoogleFonts.dotGothic16(
+                                fontSize: 12,
+                                color: const Color(0xFFFFD43B).withValues(alpha: 0.75),
+                                height: 1.6,
                               ),
                             ),
                           ],
@@ -208,23 +202,29 @@ class RulesScreen extends StatelessWidget {
                 // 始めるボタン
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton.icon(
+                  height: 56,
+                  child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('さっそく遊んでみる！'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryPurple,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      backgroundColor: _colorPurple,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      elevation: 4,
-                      shadowColor: AppTheme.primaryPurple.withValues(alpha: 0.4),
+                      elevation: 0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'さっそく遊んでみる！',
+                          style: GoogleFonts.dotGothic16(
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -239,7 +239,6 @@ class RulesScreen extends StatelessWidget {
   }
 }
 
-// ── ステップデータクラス ──
 class _StepData {
   final String number;
   final IconData icon;
@@ -256,7 +255,6 @@ class _StepData {
   });
 }
 
-// ── ステップカードWidget ──
 class _StepCard extends StatelessWidget {
   final _StepData step;
 
@@ -267,35 +265,32 @@ class _StepCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: step.color.withValues(alpha: 0.25),
+          color: step.color.withValues(alpha: 0.4),
           width: 1.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: step.color.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // アイコン
           Container(
-            width: 52,
-            height: 52,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: step.color.withValues(alpha: 0.12),
+              color: _bgColor,
               shape: BoxShape.circle,
+              border: Border.all(
+                color: step.color.withValues(alpha: 0.6),
+                width: 1.5,
+              ),
             ),
             child: Icon(
               step.icon,
               color: step.color,
-              size: 26,
+              size: 24,
             ),
           ),
           const SizedBox(width: 14),
@@ -308,9 +303,8 @@ class _StepCard extends StatelessWidget {
                   children: [
                     Text(
                       step.number,
-                      style: TextStyle(
+                      style: GoogleFonts.dotGothic16(
                         fontSize: 13,
-                        fontWeight: FontWeight.bold,
                         color: step.color,
                       ),
                     ),
@@ -318,10 +312,9 @@ class _StepCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         step.title,
-                        style: const TextStyle(
+                        style: GoogleFonts.dotGothic16(
                           fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textDark,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -330,9 +323,9 @@ class _StepCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   step.description,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textMedium,
+                  style: GoogleFonts.dotGothic16(
+                    fontSize: 11,
+                    color: Colors.white54,
                     height: 1.6,
                   ),
                 ),

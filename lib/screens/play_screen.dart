@@ -1550,7 +1550,6 @@ class _PlayScreenState extends State<PlayScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xFF0F0F2A),
-                border: Border.all(color: _playCyan.withValues(alpha: 0.3), width: 1),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
@@ -1582,9 +1581,10 @@ class _PlayScreenState extends State<PlayScreen> {
                   // 左ボタン：送信前=ヒント / 送信後=スコア
                   Expanded(
                     child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: _hasSubmitted ? null : _showHintModal,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
                         child: _hasSubmitted
                             ? Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
