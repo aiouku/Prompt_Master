@@ -11,7 +11,7 @@ class GeminiService {
     }
 
     _model = GenerativeModel(
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.5-flash',
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。

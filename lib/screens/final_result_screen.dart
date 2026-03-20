@@ -10,6 +10,9 @@ class FinalResultScreen extends StatefulWidget {
   final int firstScore;
   final int secondScore;
   final String finalFeedback;
+  final List<String> goodPoints;
+  final List<String> improvementPoints;
+  final String promptDiff;
 
   const FinalResultScreen({
     super.key,
@@ -19,6 +22,9 @@ class FinalResultScreen extends StatefulWidget {
     required this.firstScore,
     required this.secondScore,
     required this.finalFeedback,
+    this.goodPoints = const [],
+    this.improvementPoints = const [],
+    this.promptDiff = '',
   });
 
   @override
@@ -126,6 +132,12 @@ class _FinalResultScreenState extends State<FinalResultScreen>
             FadeTransition(
               opacity: _fadeAnimation,
               child: _buildPromptComparison(),
+            ),
+            const SizedBox(height: 16),
+            // ── プロンプト校正レポート ──
+            FadeTransition(
+              opacity: _fadeAnimation,
+              child: _buildPromptReport(),
             ),
             const SizedBox(height: 16),
             // ── ランキング登録ボタン ──
@@ -612,6 +624,184 @@ class _FinalResultScreenState extends State<FinalResultScreen>
     );
   }
 
+  // ── プロンプト校正レポート ──
+  Widget _buildPromptReport() {
+    if (widget.goodPoints.isEmpty && widget.improvementPoints.isEmpty && widget.promptDiff.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryPurple.withValues(alpha: 0.07),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.rate_review_outlined, size: 20, color: AppTheme.primaryPurple),
+                const SizedBox(width: 8),
+                const Text(
+                  'プロンプト校正レポート',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.primaryPurple),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.goodPoints.isNotEmpty)
+                  _buildReportSection(
+                    label: 'Good ✅',
+                    labelColor: AppTheme.levelEasy,
+                    backgroundColor: AppTheme.levelEasy.withValues(alpha: 0.05),
+                    borderColor: AppTheme.levelEasy.withValues(alpha: 0.25),
+                    icon: Icons.check_circle_outline,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: widget.goodPoints.map((point) => Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('• ', style: TextStyle(color: AppTheme.levelEasy, fontSize: 13)),
+                            Expanded(child: Text(point, style: const TextStyle(fontSize: 13, color: AppTheme.textMedium, height: 1.4))),
+                          ],
+                        ),
+                      )).toList(),
+                    ),
+                  ),
+                if (widget.improvementPoints.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _buildReportSection(
+                    label: 'More 💡',
+                    labelColor: Colors.orange.shade700,
+                    backgroundColor: Colors.orange.withValues(alpha: 0.05),
+                    borderColor: Colors.orange.withValues(alpha: 0.25),
+                    icon: Icons.tips_and_updates_outlined,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: widget.improvementPoints.map((point) => Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('• ', style: TextStyle(color: Colors.orange.shade700, fontSize: 13)),
+                            Expanded(child: Text(point, style: const TextStyle(fontSize: 13, color: AppTheme.textMedium, height: 1.4))),
+                          ],
+                        ),
+                      )).toList(),
+                    ),
+                  ),
+                ],
+                if (widget.promptDiff.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _buildReportSection(
+                    label: '改善版プロンプト ✨',
+                    labelColor: AppTheme.primaryPurple,
+                    backgroundColor: AppTheme.primaryPurple.withValues(alpha: 0.05),
+                    borderColor: AppTheme.primaryPurple.withValues(alpha: 0.25),
+                    icon: Icons.auto_fix_high_rounded,
+                    child: _buildDiffText(_parseDiff(widget.promptDiff)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReportSection({
+    required String label,
+    required Color labelColor,
+    required Color backgroundColor,
+    required Color borderColor,
+    required IconData icon,
+    required Widget child,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 15, color: labelColor),
+            const SizedBox(width: 5),
+            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: labelColor)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: borderColor),
+          ),
+          child: child,
+        ),
+      ],
+    );
+  }
+
+  List<_DiffSegment> _parseDiff(String diff) {
+    final segments = <_DiffSegment>[];
+    final buffer = StringBuffer();
+    int i = 0;
+    while (i < diff.length) {
+      if (i + 1 < diff.length && diff[i] == '[' && diff[i + 1] == '-') {
+        if (buffer.isNotEmpty) { segments.add(_DiffSegment(_SegmentType.keep, buffer.toString())); buffer.clear(); }
+        final end = diff.indexOf('-]', i + 2);
+        if (end != -1) { segments.add(_DiffSegment(_SegmentType.remove, diff.substring(i + 2, end))); i = end + 2; }
+        else { buffer.write(diff[i]); i++; }
+      } else if (i + 1 < diff.length && diff[i] == '{' && diff[i + 1] == '+') {
+        if (buffer.isNotEmpty) { segments.add(_DiffSegment(_SegmentType.keep, buffer.toString())); buffer.clear(); }
+        final end = diff.indexOf('+}', i + 2);
+        if (end != -1) { segments.add(_DiffSegment(_SegmentType.add, diff.substring(i + 2, end))); i = end + 2; }
+        else { buffer.write(diff[i]); i++; }
+      } else { buffer.write(diff[i]); i++; }
+    }
+    if (buffer.isNotEmpty) segments.add(_DiffSegment(_SegmentType.keep, buffer.toString()));
+    return segments;
+  }
+
+  Widget _buildDiffText(List<_DiffSegment> segments) {
+    return RichText(
+      text: TextSpan(
+        children: segments.map((seg) {
+          switch (seg.type) {
+            case _SegmentType.keep:
+              return TextSpan(text: seg.text, style: const TextStyle(fontSize: 13, color: AppTheme.textDark, height: 1.6));
+            case _SegmentType.remove:
+              return TextSpan(text: seg.text, style: TextStyle(fontSize: 13, color: Colors.grey.shade400, height: 1.6, decoration: TextDecoration.lineThrough, decorationColor: Colors.grey.shade400, decorationThickness: 2));
+            case _SegmentType.add:
+              return TextSpan(text: seg.text, style: const TextStyle(fontSize: 13, color: Colors.red, height: 1.6, fontWeight: FontWeight.w600));
+          }
+        }).toList(),
+      ),
+    );
+  }
+
   // ── ホームに戻るボタン ──
   Widget _buildHomeButton() {
     return SizedBox(
@@ -687,4 +877,13 @@ class _ScoreGaugePainter extends CustomPainter {
   bool shouldRepaint(covariant _ScoreGaugePainter oldDelegate) {
     return oldDelegate.score != score || oldDelegate.color != color;
   }
+}
+
+// ── 差分セグメント ──
+enum _SegmentType { keep, remove, add }
+
+class _DiffSegment {
+  final _SegmentType type;
+  final String text;
+  const _DiffSegment(this.type, this.text);
 }
