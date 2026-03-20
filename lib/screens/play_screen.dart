@@ -41,6 +41,7 @@ class _PlayScreenState extends State<PlayScreen> {
   ScoringResult? _scoringResult;
   double _progressPercent = 0.0;
   Timer? _progressTimer;
+  int _activePreviewIndex = 0; // 0: 目標, 1: あなた
 
   bool _isDialogOpen = false;
   String? _errorMessage;
@@ -1396,11 +1397,36 @@ class _PlayScreenState extends State<PlayScreen> {
             ),
           );
         } else {
+          // モバイル表示: 切り替えスイッチを導入
           return Column(
             children: [
-              AspectRatio(aspectRatio: 500 / 550, child: children[0]),
-              children[1], // SizedBox
-              AspectRatio(aspectRatio: 500 / 550, child: children[2]),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment<int>(
+                      value: 0,
+                      label: Text('目標'),
+                      icon: Icon(Icons.flag_outlined, size: 18),
+                    ),
+                    ButtonSegment<int>(
+                      value: 1,
+                      label: Text('あなたのプロダクト'),
+                      icon: Icon(Icons.auto_awesome, size: 18),
+                    ),
+                  ],
+                  selected: {_activePreviewIndex},
+                  onSelectionChanged: (Set<int> newSelection) {
+                    setState(() {
+                      _activePreviewIndex = newSelection.first;
+                    });
+                  },
+                ),
+              ),
+              AspectRatio(
+                aspectRatio: 500 / 550,
+                child: _activePreviewIndex == 0 ? children[0] : children[2],
+              ),
             ],
           );
         }
@@ -1853,6 +1879,7 @@ class _PlayScreenState extends State<PlayScreen> {
                             _hasSubmitted = true;
                             _isLoading = false;
                             _isScoring = true;
+                            _activePreviewIndex = 1; // 生成されたプロダクトに自動切り替え
                             _generatedHtml = generatedHtml;
                           });
 

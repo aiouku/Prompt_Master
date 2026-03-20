@@ -10,6 +10,14 @@ class AppTheme {
   static const Color textMedium = Color(0xFF6B7280);
   static const Color textLight = Color(0xFF9CA3AF);
 
+  // ── ダークテーマ用カラー (LevelSelectScreenから移植) ──
+  static const Color darkBg = Color(0xFF0A0A1A);
+  static const Color darkCardBg = Color(0xFF0F0F2A);
+  static const Color accentEasy = Color(0xFF00FF9F);
+  static const Color accentNormal = Color(0xFF00BFFF);
+  static const Color accentHard = Color(0xFFFF4444);
+  static const Color accentPurple = Color(0xFFAA44FF);
+
   // メニューボタンカラー
   static const Color soloColor = Color(0xFF7C6FFF);      // パープル
   static const Color battleColor = Color(0xFF4DA6FF);     // ブルー

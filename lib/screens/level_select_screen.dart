@@ -1,15 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme.dart';
 import 'play_screen.dart';
 import 'rules_screen.dart';
-
-// ── カラー定数 ──
-const _bgColor = Color(0xFF0A0A1A);
-const _cardBg = Color(0xFF0F0F2A);
-const _colorEasy = Color(0xFF00FF9F);
-const _colorNormal = Color(0xFF00BFFF);
-const _colorHard = Color(0xFFFF4444);
-const _colorPurple = Color(0xFFAA44FF);
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -27,28 +20,28 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       number: '01',
       label: 'カンタン',
       description: 'シンプルなプロンプトを推測セヨ！',
-      color: _colorEasy,
+      color: AppTheme.accentEasy,
     ),
     _LevelInfo(
       level: 2,
       number: '02',
       label: 'フツウ',
       description: '少し複雑な指示を推測セヨ！',
-      color: _colorNormal,
+      color: AppTheme.accentNormal,
     ),
     _LevelInfo(
       level: 3,
       number: '03',
       label: 'ムズカシイ',
       description: '高度なプロンプトを完全解読セヨ！',
-      color: _colorHard,
+      color: AppTheme.accentHard,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: AppTheme.darkBg,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,12 +56,12 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        border: Border.all(color: _colorNormal, width: 1.5),
+                        border: Border.all(color: AppTheme.accentNormal, width: 1.5),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Icon(
                         Icons.arrow_back,
-                        color: _colorNormal,
+                        color: AppTheme.accentNormal,
                         size: 20,
                       ),
                     ),
@@ -139,7 +132,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           )
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _colorPurple,
+                    backgroundColor: AppTheme.accentPurple,
                     disabledBackgroundColor: const Color(0xFF2A2A4A),
                     disabledForegroundColor: Colors.white24,
                     shape: RoundedRectangleBorder(
@@ -203,7 +196,7 @@ class _LevelCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? info.color.withValues(alpha: 0.08)
-              : _cardBg,
+              : AppTheme.darkCardBg,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isSelected ? info.color : info.color.withValues(alpha: 0.5),
