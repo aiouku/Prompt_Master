@@ -4,6 +4,9 @@ import '../theme.dart';
 import 'play_screen.dart';
 import 'rules_screen.dart';
 
+const _cardBg = Color(0xFF0F0F2A);
+const _colorNormal = Color(0xFF00BFFF);
+
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
 
@@ -80,7 +83,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             const Divider(color: Color(0xFF2A2A4A), thickness: 1),
             // ── レベルカード ──
             Expanded(
-              child: Padding(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -99,25 +105,23 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     }),
                     const SizedBox(height: 8),
                     // ── ルールリンク ──
-                    GestureDetector(
+                    _RulesButton(
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const RulesScreen()),
                       ),
-                      child: Text(
-                        'ルールヲミル →',
-                        style: GoogleFonts.dotGothic16(
-                          fontSize: 14,
-                          color: Colors.white54,
-                        ),
-                      ),
                     ),
                   ],
+                ),
+                  ),
                 ),
               ),
             ),
             // ── スタートボタン ──
-            Padding(
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               child: SizedBox(
                 width: double.infinity,
@@ -148,6 +152,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     ),
                   ),
                 ),
+              ),
+            ),
               ),
             ),
           ],
@@ -188,70 +194,130 @@ class _LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 数字がカード左からはみ出す量・カード内に入り込む量
+    const double overflowLeft = 16.0;
+    const double numberInsideCard = 80.0;
+    const double numberFontSize = 80.0;
+
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? info.color.withValues(alpha: 0.08)
-              : AppTheme.darkCardBg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? info.color : info.color.withValues(alpha: 0.5),
-            width: isSelected ? 1.5 : 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // カード本体
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            margin: const EdgeInsets.only(left: overflowLeft),
+            padding: const EdgeInsets.fromLTRB(numberInsideCard, 20, 16, 20),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? info.color.withValues(alpha: 0.08)
+                  : _cardBg,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isSelected ? info.color : info.color.withValues(alpha: 0.5),
+                width: isSelected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                // テキスト
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        info.label,
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 18,
+                          color: info.color,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        info.description,
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 11,
+                          color: Colors.white54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // 矢印
+                Icon(
+                  Icons.arrow_forward,
+                  color: info.color.withValues(alpha: isSelected ? 1.0 : 0.6),
+                  size: 20,
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            // 番号
-            Text(
-              info.number,
-              style: GoogleFonts.dotGothic16(
-                fontSize: 40,
-                color: info.color.withValues(alpha: isSelected ? 1.0 : 0.6),
-                height: 1,
+          // 枠からはみ出す数字（上下左にオーバーフロー）
+          Positioned(
+            left: -overflowLeft,
+            top: -8,
+            bottom: -8,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                info.number,
+                style: GoogleFonts.dotGothic16(
+                  fontSize: numberFontSize,
+                  color: info.color.withValues(alpha: isSelected ? 1.0 : 0.7),
+                  height: 1,
+                ),
               ),
             ),
-            const SizedBox(width: 4),
-            // 縦線
-            Container(
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── ルールボタン ──
+class _RulesButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const _RulesButton({required this.onTap});
+
+  @override
+  State<_RulesButton> createState() => _RulesButtonState();
+}
+
+class _RulesButtonState extends State<_RulesButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? _colorNormal.withValues(alpha: 0.1)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: _isHovered
+                  ? _colorNormal.withValues(alpha: 0.6)
+                  : Colors.transparent,
               width: 1,
-              height: 48,
-              color: info.color.withValues(alpha: 0.4),
-              margin: const EdgeInsets.symmetric(horizontal: 16),
             ),
-            // テキスト
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    info.label,
-                    style: GoogleFonts.dotGothic16(
-                      fontSize: 16,
-                      color: info.color,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    info.description,
-                    style: GoogleFonts.dotGothic16(
-                      fontSize: 11,
-                      color: Colors.white54,
-                    ),
-                  ),
-                ],
-              ),
+          ),
+          child: Text(
+            'ルールヲミル →',
+            style: GoogleFonts.dotGothic16(
+              fontSize: 16,
+              color: _isHovered ? _colorNormal : Colors.white54,
             ),
-            // 矢印
-            Icon(
-              Icons.arrow_forward,
-              color: info.color.withValues(alpha: isSelected ? 1.0 : 0.5),
-              size: 20,
-            ),
-          ],
+          ),
         ),
       ),
     );
