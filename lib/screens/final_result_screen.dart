@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../services/firestore_service.dart';
+import '../services/game_history_service.dart';
 
 class FinalResultScreen extends StatefulWidget {
   final int level;
@@ -10,6 +11,12 @@ class FinalResultScreen extends StatefulWidget {
   final int firstScore;
   final int secondScore;
   final String finalFeedback;
+  final String firstFeedback;
+  final List<String> firstGoodPoints;
+  final List<String> firstImprovementPoints;
+  final List<String> secondGoodPoints;
+  final List<String> secondImprovementPoints;
+  final int hintsUsed;
 
   const FinalResultScreen({
     super.key,
@@ -19,6 +26,12 @@ class FinalResultScreen extends StatefulWidget {
     required this.firstScore,
     required this.secondScore,
     required this.finalFeedback,
+    this.firstFeedback = '',
+    this.firstGoodPoints = const [],
+    this.firstImprovementPoints = const [],
+    this.secondGoodPoints = const [],
+    this.secondImprovementPoints = const [],
+    this.hintsUsed = 0,
   });
 
   @override
@@ -45,6 +58,26 @@ class _FinalResultScreenState extends State<FinalResultScreen>
     _firstScore = widget.firstScore;
     _secondScore = widget.secondScore;
     _finalFeedback = widget.finalFeedback;
+
+    // ゲーム履歴を保存（fire-and-forget）
+    final bestScore = _secondScore >= _firstScore ? _secondScore : _firstScore;
+    GameHistoryService().saveGameHistory(GameHistoryData(
+      level: widget.level,
+      attempts: 2,
+      firstPrompt: widget.firstPrompt,
+      firstScore: _firstScore,
+      firstFeedback: widget.firstFeedback,
+      firstGoodPoints: widget.firstGoodPoints,
+      firstImprovementPoints: widget.firstImprovementPoints,
+      secondPrompt: widget.secondPrompt,
+      secondScore: _secondScore,
+      secondFeedback: widget.finalFeedback,
+      secondGoodPoints: widget.secondGoodPoints,
+      secondImprovementPoints: widget.secondImprovementPoints,
+      bestScore: bestScore,
+      scoreDelta: _secondScore - _firstScore,
+      hintsUsed: widget.hintsUsed,
+    ));
 
     _scoreAnimController = AnimationController(
       duration: const Duration(milliseconds: 1500),

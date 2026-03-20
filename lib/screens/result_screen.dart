@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../services/game_history_service.dart';
 import 'play_screen.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -11,6 +12,7 @@ class ResultScreen extends StatefulWidget {
   final String feedback;
   final List<String> goodPoints;
   final List<String> improvementPoints;
+  final int hintsUsed;
 
   const ResultScreen({
     super.key,
@@ -21,6 +23,7 @@ class ResultScreen extends StatefulWidget {
     required this.feedback,
     required this.goodPoints,
     required this.improvementPoints,
+    this.hintsUsed = 0,
   });
 
   @override
@@ -336,6 +339,10 @@ class _ResultScreenState extends State<ResultScreen>
                 attempt: 2,
                 firstPrompt: widget.prompt,
                 firstScore: widget.score,
+                firstFeedback: widget.feedback,
+                firstGoodPoints: widget.goodPoints,
+                firstImprovementPoints: widget.improvementPoints,
+                firstHintsUsed: widget.hintsUsed,
               ),
             ),
           );
@@ -365,6 +372,17 @@ class _ResultScreenState extends State<ResultScreen>
       height: 52,
       child: OutlinedButton.icon(
         onPressed: () {
+          GameHistoryService().saveGameHistory(GameHistoryData(
+            level: widget.level,
+            attempts: 1,
+            firstPrompt: widget.prompt,
+            firstScore: widget.score,
+            firstFeedback: widget.feedback,
+            firstGoodPoints: widget.goodPoints,
+            firstImprovementPoints: widget.improvementPoints,
+            bestScore: widget.score,
+            hintsUsed: widget.hintsUsed,
+          ));
           Navigator.of(context).popUntil((route) => route.isFirst);
         },
         icon: const Icon(Icons.home_rounded),

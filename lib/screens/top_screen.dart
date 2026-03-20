@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import 'level_select_screen.dart';
 import 'ranking_screen.dart';
 import 'rules_screen.dart';
+import 'history_screen.dart';
 
 class TopScreen extends StatelessWidget {
   const TopScreen({super.key});
@@ -58,17 +59,34 @@ class TopScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 32),
-                    // ── ログアウトボタン ──
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () => AuthService().logout(),
-                        icon: const Icon(Icons.logout, size: 18),
-                        label: const Text('ログアウト'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppTheme.textMedium,
+                    // ── ログアウト & 学習きろくボタン ──
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HistoryScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.history, size: 18),
+                          label: const Text('学習きろく'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.textMedium,
+                          ),
                         ),
-                      ),
+                        TextButton.icon(
+                          onPressed: () => AuthService().logout(),
+                          icon: const Icon(Icons.logout, size: 18),
+                          label: const Text('ログアウト'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.textMedium,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     // ── 2×2 メニューグリッド ──
