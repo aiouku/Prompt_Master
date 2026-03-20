@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme.dart';
 import '../services/game_history_service.dart';
 import 'history_detail_screen.dart';
@@ -50,14 +51,21 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.darkBg,
       appBar: AppBar(
-        title: const Text('学習きろく'),
+        backgroundColor: AppTheme.darkBg,
+        foregroundColor: Colors.white,
+        title: Text(
+          '学習きろく',
+          style: GoogleFonts.dotGothic16(color: Colors.white),
+        ),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _historyService.getGameHistory(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+                child: CircularProgressIndicator(color: AppTheme.accentPurple));
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -65,13 +73,13 @@ class HistoryScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.history, size: 64, color: Colors.grey.shade300),
+                  Icon(Icons.history, size: 64, color: Colors.white24),
                   const SizedBox(height: 16),
                   Text(
                     'まだプレイ記録がありません',
                     style: TextStyle(
                       fontSize: 16,
-                      color: AppTheme.textMedium,
+                      color: Colors.white54,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -79,7 +87,7 @@ class HistoryScreen extends StatelessWidget {
                     'ゲームをプレイすると記録が表示されます',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textLight,
+                      color: Colors.white38,
                     ),
                   ),
                 ],
@@ -117,15 +125,9 @@ class HistoryScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceWhite,
+          color: AppTheme.darkCardBg,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: AppTheme.accentPurple.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
@@ -169,7 +171,7 @@ class HistoryScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryPurple.withValues(alpha: 0.1),
+                          color: AppTheme.accentPurple.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -177,7 +179,7 @@ class HistoryScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.primaryPurple,
+                            color: AppTheme.accentPurple,
                           ),
                         ),
                       ),
@@ -215,7 +217,7 @@ class HistoryScreen extends StatelessWidget {
                         _formatDate(data.createdAt),
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.textLight,
+                          color: Colors.white38,
                         ),
                       ),
                     ],
@@ -223,7 +225,7 @@ class HistoryScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.textLight),
+            Icon(Icons.chevron_right, color: Colors.white38),
           ],
         ),
       ),
