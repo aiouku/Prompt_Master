@@ -1,7 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
-import '../theme.dart';
+
+const _bgColor = Color(0xFF0A0A1A);
+const _cardBg = Color(0xFF0F0F2A);
+const _colorCyan = Color(0xFF00BFFF);
+const _colorGold = Color(0xFFFFB300);
+const _colorSilver = Color(0xFF8899AA);
+const _colorBronze = Color(0xFFFF6B00);
+const _colorPurple = Color(0xFFAA44FF);
 
 class RankingScreen extends StatefulWidget {
   const RankingScreen({super.key});
@@ -36,43 +44,56 @@ class _RankingScreenState extends State<RankingScreen>
 
   Color _levelColor(int? level) {
     switch (level) {
-      case 1:
-        return AppTheme.levelEasy;
-      case 2:
-        return AppTheme.levelNormal;
-      case 3:
-        return AppTheme.levelHard;
-      default:
-        return AppTheme.primaryPurple;
+      case 1: return const Color(0xFF00FF9F);
+      case 2: return _colorCyan;
+      case 3: return const Color(0xFFFF4444);
+      default: return _colorPurple;
     }
   }
 
   String _levelLabel(dynamic level) {
     switch (level) {
-      case 1:
-        return 'かんたん';
-      case 2:
-        return 'ふつう';
-      case 3:
-        return 'むずかしい';
-      default:
-        return '?';
+      case 1: return 'かんたん';
+      case 2: return 'ふつう';
+      case 3: return 'むずかしい';
+      default: return '?';
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _bgColor,
       appBar: AppBar(
-        title: const Text('ランキング'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: _tabs
-              .map((t) => Tab(text: t['label'] as String))
-              .toList(),
-          labelColor: AppTheme.rankingColor,
-          unselectedLabelColor: AppTheme.textMedium,
-          indicatorColor: AppTheme.rankingColor,
+        backgroundColor: _bgColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: _colorCyan),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'ランキング',
+          style: GoogleFonts.dotGothic16(fontSize: 20, color: _colorCyan),
+        ),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Column(
+            children: [
+              TabBar(
+                controller: _tabController,
+                tabs: _tabs.map((t) => Tab(text: t['label'] as String)).toList(),
+                labelStyle: GoogleFonts.dotGothic16(fontSize: 13),
+                unselectedLabelStyle: GoogleFonts.dotGothic16(fontSize: 13),
+                labelColor: _colorGold,
+                unselectedLabelColor: Colors.white38,
+                indicatorColor: _colorGold,
+                indicatorWeight: 2,
+                dividerColor: Colors.transparent,
+              ),
+              const Divider(color: Color(0xFF2A2A4A), height: 1, thickness: 1),
+            ],
+          ),
         ),
       ),
       body: TabBarView(
@@ -82,7 +103,7 @@ class _RankingScreenState extends State<RankingScreen>
           return _RankingList(
             stream: _firestoreService.getRankings(level: level),
             showLevel: level == null,
-            levelLabel: (l) => _levelLabel(l),
+            levelLabel: _levelLabel,
             levelColor: _levelColor,
           );
         }).toList(),
@@ -110,10 +131,15 @@ class _RankingList extends StatelessWidget {
       stream: stream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: _colorCyan));
         }
         if (snapshot.hasError) {
-          return Center(child: Text('エラー: ${snapshot.error}'));
+          return Center(
+            child: Text(
+              'エラー: ${snapshot.error}',
+              style: GoogleFonts.dotGothic16(color: Colors.red),
+            ),
+          );
         }
         final docs = [...(snapshot.data?.docs ?? [])]
           ..sort((a, b) {
@@ -123,30 +149,35 @@ class _RankingList extends StatelessWidget {
           });
         final limited = docs.take(20).toList();
         if (limited.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
               'まだランキングデータがありません',
-              style: TextStyle(color: AppTheme.textMedium),
+              style: GoogleFonts.dotGothic16(color: Colors.white38),
             ),
           );
         }
-        return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          itemCount: limited.length,
-          itemBuilder: (context, index) {
-            final data = limited[index].data() as Map<String, dynamic>;
-            final name = data['name'] as String? ?? '—';
-            final score = data['score'] as int? ?? 0;
-            final level = data['level'] as int?;
-            final rank = index + 1;
-            return _RankingTile(
-              rank: rank,
-              name: name,
-              score: score,
-              levelLabel: showLevel ? levelLabel(level) : null,
-              levelColor: levelColor(level),
-            );
-          },
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              itemCount: limited.length,
+              itemBuilder: (context, index) {
+                final data = limited[index].data() as Map<String, dynamic>;
+                final name = data['name'] as String? ?? '—';
+                final score = data['score'] as int? ?? 0;
+                final level = data['level'] as int?;
+                final rank = index + 1;
+                return _RankingTile(
+                  rank: rank,
+                  name: name,
+                  score: score,
+                  levelLabel: showLevel ? levelLabel(level) : null,
+                  levelColor: levelColor(level),
+                );
+              },
+            ),
+          ),
         );
       },
     );
@@ -169,77 +200,97 @@ class _RankingTile extends StatelessWidget {
   });
 
   Color get _rankColor {
-    if (rank == 1) return const Color(0xFFFFD700);
-    if (rank == 2) return const Color(0xFFC0C0C0);
-    if (rank == 3) return const Color(0xFFCD7F32);
-    return AppTheme.textLight;
+    if (rank == 1) return _colorGold;
+    if (rank == 2) return _colorSilver;
+    if (rank == 3) return _colorBronze;
+    return Colors.white24;
+  }
+
+  Color get _borderColor {
+    if (rank == 1) return _colorGold.withValues(alpha: 0.8);
+    if (rank == 2) return _colorSilver.withValues(alpha: 0.6);
+    if (rank == 3) return _colorBronze.withValues(alpha: 0.6);
+    return Colors.white12;
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceWhite,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _borderColor, width: rank <= 3 ? 1.5 : 1),
       ),
       child: Row(
         children: [
+          // ランク番号
           SizedBox(
-            width: 36,
+            width: 32,
             child: Text(
               '$rank',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: rank <= 3 ? 20 : 16,
-                fontWeight: FontWeight.bold,
+              style: GoogleFonts.dotGothic16(
+                fontSize: rank <= 3 ? 22 : 16,
                 color: _rankColor,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
+          // アバター
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _bgColor,
+              border: Border.all(
+                color: rank <= 3 ? _rankColor.withValues(alpha: 0.6) : Colors.white12,
+                width: 1.5,
+              ),
+            ),
+            child: Icon(
+              Icons.person,
+              size: 22,
+              color: rank <= 3 ? _rankColor.withValues(alpha: 0.8) : Colors.white24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          // 名前
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textDark,
+              style: GoogleFonts.dotGothic16(
+                fontSize: 14,
+                color: Colors.white70,
               ),
             ),
           ),
+          // レベルバッジ
           if (levelLabel != null) ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: levelColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: levelColor.withValues(alpha: 0.5)),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 levelLabel!,
-                style: TextStyle(
+                style: GoogleFonts.dotGothic16(
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
                   color: levelColor,
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 14),
           ],
+          // スコア
           Text(
             '$score pt',
-            style: TextStyle(
+            style: GoogleFonts.dotGothic16(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: levelColor,
+              color: _colorCyan,
             ),
           ),
         ],
