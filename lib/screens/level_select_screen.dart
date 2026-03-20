@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme.dart';
 import 'play_screen.dart';
+import 'rules_screen.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -15,100 +17,135 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   static const _levels = [
     _LevelInfo(
       level: 1,
-      label: 'レベル 1',
-      subtitle: 'かんたん',
-      description: 'おみくじアプリを作ってみよう',
-      color: AppTheme.levelEasy,
-      icon: Icons.sentiment_satisfied_alt,
-      stars: 1,
+      number: '01',
+      label: 'カンタン',
+      description: 'シンプルなプロンプトを推測セヨ！',
+      color: AppTheme.accentEasy,
     ),
     _LevelInfo(
       level: 2,
-      label: 'レベル 2',
-      subtitle: 'ふつう',
-      description: 'ToDoリストアプリを作ってみよう',
-      color: AppTheme.levelNormal,
-      icon: Icons.sentiment_neutral,
-      stars: 2,
+      number: '02',
+      label: 'フツウ',
+      description: '少し複雑な指示を推測セヨ！',
+      color: AppTheme.accentNormal,
     ),
     _LevelInfo(
       level: 3,
-      label: 'レベル 3',
-      subtitle: 'むずかしい',
-      description: '神経衰弱ゲームに挑戦！',
-      color: AppTheme.levelHard,
-      icon: Icons.local_fire_department,
-      stars: 3,
+      number: '03',
+      label: 'ムズカシイ',
+      description: '高度なプロンプトを完全解読セヨ！',
+      color: AppTheme.accentHard,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('レベル選択'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+      backgroundColor: AppTheme.darkBg,
+      body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
-            // ── 説明テキスト ──
-            Text(
-              '挑戦するレベルを選んでください',
-              style: TextStyle(
-                fontSize: 15,
-                color: AppTheme.textMedium,
+            // ── ヘッダー ──
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.accentNormal, width: 1.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: AppTheme.accentNormal,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    'レベルを選択',
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
-            // ── レベルカード一覧 ──
+            const Divider(color: Color(0xFF2A2A4A), thickness: 1),
+            // ── レベルカード ──
             Expanded(
-              child: ListView.separated(
-                itemCount: _levels.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 16),
-                itemBuilder: (context, index) {
-                  final info = _levels[index];
-                  final isSelected = _selectedLevel == info.level;
-                  return _LevelCard(
-                    info: info,
-                    isSelected: isSelected,
-                    onTap: () {
-                      setState(() => _selectedLevel = info.level);
-                    },
-                  );
-                },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ...List.generate(_levels.length, (index) {
+                      final info = _levels[index];
+                      final isSelected = _selectedLevel == info.level;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _LevelCard(
+                          info: info,
+                          isSelected: isSelected,
+                          onTap: () => setState(() => _selectedLevel = info.level),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 8),
+                    // ── ルールリンク ──
+                    GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RulesScreen()),
+                      ),
+                      child: Text(
+                        'ルールヲミル →',
+                        style: GoogleFonts.dotGothic16(
+                          fontSize: 14,
+                          color: Colors.white54,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             // ── スタートボタン ──
             Padding(
-              padding: const EdgeInsets.only(bottom: 32, top: 16),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               child: SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
                   onPressed: _selectedLevel != null
-                      ? () {
-                          Navigator.push(
+                      ? () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  PlayScreen(level: _selectedLevel!),
+                              builder: (_) => PlayScreen(level: _selectedLevel!),
                             ),
-                          );
-                        }
+                          )
                       : null,
                   style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor: Colors.grey.shade300,
-                    disabledForegroundColor: Colors.grey.shade500,
+                    backgroundColor: AppTheme.accentPurple,
+                    disabledBackgroundColor: const Color(0xFF2A2A4A),
+                    disabledForegroundColor: Colors.white24,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
                   ),
-                  child: const Text(
+                  child: Text(
                     'スタート',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -123,21 +160,17 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
 // ── レベル情報 ──
 class _LevelInfo {
   final int level;
+  final String number;
   final String label;
-  final String subtitle;
   final String description;
   final Color color;
-  final IconData icon;
-  final int stars;
 
   const _LevelInfo({
     required this.level,
+    required this.number,
     required this.label,
-    required this.subtitle,
     required this.description,
     required this.color,
-    required this.icon,
-    required this.stars,
   });
 }
 
@@ -158,100 +191,65 @@ class _LevelCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(20),
-        decoration: AppTheme.levelCardDecoration(info.color, selected: isSelected),
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? info.color.withValues(alpha: 0.08)
+              : AppTheme.darkCardBg,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? info.color : info.color.withValues(alpha: 0.5),
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
         child: Row(
           children: [
-            // アイコン
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: info.color.withValues(alpha: isSelected ? 0.2 : 0.1),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                info.icon,
-                size: 30,
-                color: info.color,
+            // 番号
+            Text(
+              info.number,
+              style: GoogleFonts.dotGothic16(
+                fontSize: 40,
+                color: info.color.withValues(alpha: isSelected ? 1.0 : 0.6),
+                height: 1,
               ),
             ),
-            const SizedBox(width: 16),
-            // テキスト情報
+            const SizedBox(width: 4),
+            // 縦線
+            Container(
+              width: 1,
+              height: 48,
+              color: info.color.withValues(alpha: 0.4),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            // テキスト
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        info.label,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? info.color : AppTheme.textDark,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: info.color.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          info.subtitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: info.color,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    info.label,
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 16,
+                      color: info.color,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     info.description,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textMedium,
+                    style: GoogleFonts.dotGothic16(
+                      fontSize: 11,
+                      color: Colors.white54,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  // 星レーティング
-                  Row(
-                    children: List.generate(3, (i) {
-                      return Icon(
-                        i < info.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                        size: 20,
-                        color: i < info.stars ? Colors.amber : Colors.grey.shade300,
-                      );
-                    }),
                   ),
                 ],
               ),
             ),
-            // 選択インジケーター
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected ? info.color : Colors.transparent,
-                border: Border.all(
-                  color: isSelected ? info.color : Colors.grey.shade300,
-                  width: 2,
-                ),
-              ),
-              child: isSelected
-                  ? const Icon(Icons.check, size: 18, color: Colors.white)
-                  : null,
+            // 矢印
+            Icon(
+              Icons.arrow_forward,
+              color: info.color.withValues(alpha: isSelected ? 1.0 : 0.5),
+              size: 20,
             ),
           ],
         ),
