@@ -56,6 +56,8 @@ class _PlayScreenState extends State<PlayScreen> {
   Timer? _progressTimer;
 
   bool _isDialogOpen = false;
+  bool _hintButtonHovered = false;
+  bool _feedbackButtonHovered = false;
   String? _errorMessage;
 
   // カウントダウンタイマー
@@ -1190,24 +1192,27 @@ class _PlayScreenState extends State<PlayScreen> {
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        child: Row(
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            GestureDetector(
-              onTap: () => _showExitDialog(context),
-              child: const Icon(Icons.close, size: 20, color: Colors.white54),
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => _showExitDialog(context),
+                  child: const Icon(Icons.close, size: 20, color: Colors.white54),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  '目標プロダクトを再現セヨ',
+                  style: GoogleFonts.dotGothic16(fontSize: 18, color: _playCyan),
+                ),
+                const Spacer(),
+                Text(
+                  'レベル：$_levelLabel',
+                  style: GoogleFonts.dotGothic16(fontSize: 14, color: Colors.white),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '目標プロダクトを再現セヨ',
-                style: GoogleFonts.dotGothic16(fontSize: 18, color: _playCyan),
-              ),
-            ),
-            Text(
-              'レベル：$_levelLabel',
-              style: GoogleFonts.dotGothic16(fontSize: 14, color: Colors.white),
-            ),
-            const SizedBox(width: 20),
             _buildTimerBadge(),
           ],
         ),
@@ -1409,116 +1414,6 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
-  // ── ヒントモーダル ──
-  void _showHintModal() {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) {
-          final canAddMore = _hintsUsed < _maxHints;
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 480),
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0A0A1A),
-                border: Border.all(color: _playCyan, width: 1.5),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'ヒント',
-                        style: GoogleFonts.dotGothic16(fontSize: 18, color: _playCyan),
-                      ),
-                      ElevatedButton(
-                        onPressed: canAddMore
-                            ? () {
-                                setState(() => _hintsUsed++);
-                                setModalState(() {});
-                              }
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _playPurple,
-                          disabledBackgroundColor: const Color(0xFF2A2A4A),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        ),
-                        child: Text(
-                          canAddMore ? '新しいヒントを追加 ' : 'すべて使用済み',
-                          style: GoogleFonts.dotGothic16(
-                            fontSize: 11,
-                            color: canAddMore ? Colors.white : Colors.white30,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // 取得済みヒント一覧
-                  if (_hintsUsed == 0)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0F0F2A),
-                        border: Border.all(color: _playCyan.withValues(alpha: 0.3)),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'ヒントはまだありません',
-                        style: GoogleFonts.dotGothic16(fontSize: 12, color: Colors.white30),
-                      ),
-                    )
-                  else
-                    ...List.generate(_hintsUsed, (i) => Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0F0F2A),
-                        border: Border.all(color: _playCyan.withValues(alpha: 0.3)),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        _hintTexts[i],
-                        style: GoogleFonts.dotGothic16(fontSize: 12, color: Colors.white70, height: 1.6),
-                      ),
-                    )),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _playPurple,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                        ),
-                        child: Text(
-                          'モドル →',
-                          style: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   // ── 下部入力バー ──
   Widget _buildBottomBar() {
     final canUseHint = _hintsUsed < _maxHints;
@@ -1529,128 +1424,324 @@ class _PlayScreenState extends State<PlayScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 入力フィールド
-            Container(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F0F2A),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _promptController,
-                      enabled: !_hasSubmitted,
-                      style: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white),
-                      cursorColor: _playCyan,
-                      decoration: InputDecoration(
-                        hintText: 'プロンプトを入力...',
-                        hintStyle: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white30),
-                        border: InputBorder.none,
-                        filled: true,
-                        fillColor: Colors.transparent,
-                      ),
-                      onSubmitted: (!_hasSubmitted && !_isLoading) ? (_) => _submitPrompt() : null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // ボタン行
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 左ボタン：送信前=ヒント / 送信後=スコア
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _hasSubmitted ? null : _showHintModal,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-                        child: _hasSubmitted
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (_isScoring) ...[
-                                    const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(color: _playCyan, strokeWidth: 2),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text('採点中...', style: GoogleFonts.dotGothic16(fontSize: 14, color: Colors.white38)),
-                                  ] else
-                                    Text(
-                                      'スコア：$_currentScore点',
-                                      style: GoogleFonts.dotGothic16(fontSize: 20, color: _playCyan),
-                                    ),
-                                ],
-                              )
-                            : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.lightbulb_outline,
-                                    size: 20,
-                                    color: canUseHint ? Colors.white70 : Colors.white24,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    canUseHint ? 'ヒント (${_maxHints - _hintsUsed})' : 'ヒント',
-                                    style: GoogleFonts.dotGothic16(
-                                      fontSize: 11,
-                                      color: canUseHint ? Colors.white70 : Colors.white24,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ),
-                  Container(width: 1, color: const Color(0xFF2A2A4A)),
-                  // 右ボタン：送信前=送信 / 送信後=フィードバックを見る
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: _hasSubmitted
-                          ? (_isScoring ? null : _navigateToFeedback)
-                          : (_isLoading ? null : _submitPrompt),
-                      child: Container(
-                        color: _playPurple.withValues(alpha: 0.15),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+            const Divider(color: Color(0xFF1A1A3A), height: 1, thickness: 1),
+            // 送信済み：スコア＋フィードバックボタン
+            if (_hasSubmitted)
+              SizedBox(
+                height: 88,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                  child: _isScoring
+                      ? Row(children: [
+                          const SizedBox(width: 24, height: 24,
+                              child: CircularProgressIndicator(color: _playCyan, strokeWidth: 2)),
+                          const SizedBox(width: 14),
+                          Text('採点中...', style: GoogleFonts.dotGothic16(fontSize: 18, color: Colors.white38)),
+                        ])
+                      : Row(
                           children: [
-                            if (_isLoading)
-                              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: _playPurple, strokeWidth: 2))
-                            else
-                              Icon(
-                                _hasSubmitted ? Icons.feedback_outlined : Icons.send,
-                                size: 18,
-                                color: _isScoring ? Colors.white24 : _playPurple,
+                            // スコア：FittedBox で高さいっぱいに自動拡大
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'スコア：$_currentScore点',
+                                  style: GoogleFonts.dotGothic16(fontSize: 200, color: _playCyan),
+                                ),
                               ),
-                            const SizedBox(width: 8),
-                            Text(
-                              _hasSubmitted ? 'フィードバックを見る' : '送信',
-                              style: GoogleFonts.dotGothic16(
-                                fontSize: 12,
-                                color: _isScoring ? Colors.white24 : _playPurple,
+                            ),
+                            const SizedBox(width: 16),
+                            // フィードバックボタン：ホバーでスケール＋ボーダー
+                            MouseRegion(
+                              onEnter: (_) => setState(() => _feedbackButtonHovered = true),
+                              onExit: (_) => setState(() => _feedbackButtonHovered = false),
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: _navigateToFeedback,
+                                child: AnimatedScale(
+                                  scale: _feedbackButtonHovered ? 1.06 : 1.0,
+                                  duration: const Duration(milliseconds: 150),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 150),
+                                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                                    decoration: BoxDecoration(
+                                      color: _playPurple,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: _feedbackButtonHovered
+                                            ? Colors.white.withValues(alpha: 0.6)
+                                            : Colors.transparent,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.arrow_forward_rounded, size: 22, color: Colors.white),
+                                        const SizedBox(width: 10),
+                                        Text('フィードバックを見る',
+                                            style: GoogleFonts.dotGothic16(fontSize: 18, color: Colors.white)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
+                ),
+              )
+            // 未送信：ヒント＋入力＋送信 の一列
+            else
+              Row(
+                children: [
+                  // ヒントボタン（アイコンのみ・ホバー付き）
+                  MouseRegion(
+                    onEnter: (_) => setState(() => _hintButtonHovered = true),
+                    onExit: (_) => setState(() => _hintButtonHovered = false),
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _showHintModal,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+                        color: _hintButtonHovered
+                            ? _playCyan.withValues(alpha: 0.08)
+                            : Colors.transparent,
+                        child: Icon(
+                          Icons.lightbulb_outline,
+                          size: 26,
+                          color: canUseHint
+                              ? (_hintButtonHovered ? _playCyan : _playCyan.withValues(alpha: 0.7))
+                              : Colors.white24,
+                        ),
                       ),
+                    ),
+                  ),
+                  Container(width: 1, height: 28, color: const Color(0xFF2A2A4A)),
+                  // テキストフィールド
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: TextField(
+                        controller: _promptController,
+                        style: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white),
+                        cursorColor: _playCyan,
+                        decoration: InputDecoration(
+                          hintText: 'プロンプトを入力...',
+                          hintStyle: GoogleFonts.dotGothic16(fontSize: 13, color: Colors.white30),
+                          border: InputBorder.none,
+                          filled: true,
+                          fillColor: Colors.transparent,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        onSubmitted: !_isLoading ? (_) => _submitPrompt() : null,
+                      ),
+                    ),
+                  ),
+                  Container(width: 1, height: 28, color: const Color(0xFF2A2A4A)),
+                  // 送信ボタン
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _isLoading ? null : _submitPrompt,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 44, vertical: 16),
+                      color: _playPurple.withValues(alpha: 0.15),
+                      child: _isLoading
+                          ? const SizedBox(width: 18, height: 18,
+                              child: CircularProgressIndicator(color: _playPurple, strokeWidth: 2))
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.send, size: 16, color: _playPurple),
+                                const SizedBox(width: 6),
+                                Text('送信',
+                                    style: GoogleFonts.dotGothic16(fontSize: 12, color: _playPurple)),
+                              ],
+                            ),
                     ),
                   ),
                 ],
               ),
-            ),
           ],
         ),
       ),
     );
+  }
+
+  // ── ヒントモーダル ──
+  Future<void> _showHintModal() async {
+    int currentHints = _hintsUsed;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final canAdd = currentHints < _maxHints;
+          return Dialog(
+            backgroundColor: const Color(0xFF0A0A1A),
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: Color(0xFF2A2A4A), width: 1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480, maxHeight: 520),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ヘッダー
+                    Row(
+                      children: [
+                        Text('ヒント',
+                            style: GoogleFonts.dotGothic16(fontSize: 16, color: _playCyan)),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F0F2A),
+                            border: Border.all(
+                              color: canAdd
+                                  ? _playCyan.withValues(alpha: 0.4)
+                                  : Colors.white12,
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            '残り ${_maxHints - currentHints} 回',
+                            style: GoogleFonts.dotGothic16(
+                              fontSize: 11,
+                              color: canAdd ? _playCyan : Colors.white24,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        GestureDetector(
+                          onTap: () => Navigator.pop(ctx),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.white24, width: 1),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Icon(Icons.close, size: 16, color: Colors.white54),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Divider(color: Color(0xFF2A2A4A), height: 1),
+                    const SizedBox(height: 12),
+                    // 注意書き
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFD43B).withValues(alpha: 0.06),
+                        border: Border.all(
+                          color: const Color(0xFFFFD43B).withValues(alpha: 0.4),
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.warning_amber_rounded,
+                              color: Color(0xFFFFD43B), size: 14),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'ヒントを使うと減点になるゾ！',
+                              style: GoogleFonts.dotGothic16(
+                                fontSize: 11,
+                                color: const Color(0xFFFFD43B).withValues(alpha: 0.8),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // ヒント一覧
+                    if (currentHints == 0)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: Text(
+                            'まだヒントがありません',
+                            style: GoogleFonts.dotGothic16(
+                                fontSize: 13, color: Colors.white24),
+                          ),
+                        ),
+                      )
+                    else
+                      ...List.generate(currentHints, (i) => Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F0F2A),
+                          border: Border.all(
+                              color: _playCyan.withValues(alpha: 0.25), width: 1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${i + 1}.',
+                                style: GoogleFonts.dotGothic16(
+                                    fontSize: 12, color: _playCyan)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _hintTexts[i],
+                                style: GoogleFonts.dotGothic16(
+                                    fontSize: 12,
+                                    color: Colors.white70,
+                                    height: 1.6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )),
+                    const SizedBox(height: 16),
+                    // ヒント追加ボタン
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: canAdd
+                            ? () => setDialogState(() => currentHints++)
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _playPurple,
+                          disabledBackgroundColor: const Color(0xFF2A2A4A),
+                          disabledForegroundColor: Colors.white24,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4)),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          canAdd ? '＋ ヒントを見ル' : 'すべて使用済み',
+                          style: GoogleFonts.dotGothic16(
+                              fontSize: 14, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() => _hintsUsed = currentHints);
   }
 
   // ── タイマーバッジ ──
@@ -1671,7 +1762,6 @@ class _PlayScreenState extends State<PlayScreen> {
     final timeText = '$minutes:${seconds.toString().padLeft(2, '0')}';
 
     return Container(
-      margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: timerColor.withValues(alpha: 0.1),
