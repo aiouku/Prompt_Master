@@ -5,13 +5,13 @@ class GeminiService {
   late final GenerativeModel _model;
 
   GeminiService() {
-    const apiKey = 'AIzaSyDgm5eQSdonhBv9VQLthwaNjH5xofu-2T4';
+    final apiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
     if (apiKey.isEmpty) {
       throw Exception('GEMINI_API_KEY not found or empty in .env');
     }
 
     _model = GenerativeModel(
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3-flash-preview',
       apiKey: apiKey,
       systemInstruction: Content.system('''
 あなたは優秀なウェブ制作エンジニアです。

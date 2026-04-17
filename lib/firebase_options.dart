@@ -3,6 +3,7 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -40,8 +41,8 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCQhZ7lzb8MwVC42y8XkwQPxIsgUP8_Mfs',
+  static FirebaseOptions get web => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_WEB_API_KEY'] ?? '',
     appId: '1:955883053315:web:2779a18a49708968630936',
     messagingSenderId: '955883053315',
     projectId: 'little-monsters-877c0',
@@ -50,16 +51,16 @@ class DefaultFirebaseOptions {
     measurementId: 'G-2RT3F2426Q',
   );
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDbDWJH8KBgLnWKgXsFCj5Eo7lctiQDGoM',
+  static FirebaseOptions get android => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_ANDROID_API_KEY'] ?? '',
     appId: '1:955883053315:android:5a561cc54c86a98f630936',
     messagingSenderId: '955883053315',
     projectId: 'little-monsters-877c0',
     storageBucket: 'little-monsters-877c0.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBdDOdhKEWJGJ4Gg_7iCnf34latK6SmoHU',
+  static FirebaseOptions get ios => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_IOS_API_KEY'] ?? '',
     appId: '1:955883053315:ios:87702939f8ca9a57630936',
     messagingSenderId: '955883053315',
     projectId: 'little-monsters-877c0',
@@ -67,8 +68,8 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.example.littleMonsters',
   );
 
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBdDOdhKEWJGJ4Gg_7iCnf34latK6SmoHU',
+  static FirebaseOptions get macos => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_IOS_API_KEY'] ?? '',
     appId: '1:955883053315:ios:87702939f8ca9a57630936',
     messagingSenderId: '955883053315',
     projectId: 'little-monsters-877c0',
@@ -76,8 +77,8 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.example.littleMonsters',
   );
 
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCQhZ7lzb8MwVC42y8XkwQPxIsgUP8_Mfs',
+  static FirebaseOptions get windows => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_WEB_API_KEY'] ?? '',
     appId: '1:955883053315:web:24e3415c18118a83630936',
     messagingSenderId: '955883053315',
     projectId: 'little-monsters-877c0',
